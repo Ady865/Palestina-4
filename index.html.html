@@ -1,0 +1,3044 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Palestina al tempo di Gesù - App Didattica LIM</title>
+  <!-- Caricamento Tailwind CSS per layout responsivo e griglie adattive -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Google con fallback di sistema immediati per ambienti offline o iframe -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    // Configurazione dei token visivi e della palette calda a tema storico-didattico
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'Trebuchet MS', 'Arial Rounded MT Bold', 'sans-serif'],
+            sans: ['Nunito', 'Segoe UI', 'Roboto', 'Arial', 'sans-serif'],
+          },
+          colors: {
+            crema: '#FDF8EE',
+            sabbia: '#F4E8D1',
+            ocra: '#E09F3E',
+            ocraScuro: '#B87A1E',
+            terracotta: '#C85A32',
+            terracottaScuro: '#9E3F1D',
+            ulivo: '#588157',
+            ulivoScuro: '#3A5A40',
+            mare: '#2A7B9B',
+            mareScuro: '#1B556E',
+            inchiostro: '#2B2520',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Stili di base ottimizzati per Digital Board, tablet e iframe (es. Google Sites) */
+    html, body {
+      font-family: 'Nunito', 'Segoe UI', Roboto, Arial, sans-serif;
+      background-color: #FDF8EE;
+      color: #2B2520;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Trebuchet MS', Arial, sans-serif;
+    }
+
+    /* Animazioni fluide per transizioni e feedback immediato */
+    @keyframes popin {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popin 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes bounceSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-bounce-soft {
+      animation: bounceSoft 2s infinite ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* Pulsanti tattili con feedback alla pressione */
+    .btn-lim {
+      touch-action: manipulation;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-lim:active {
+      transform: translateY(3px);
+    }
+
+    /* Hotspot interattivi sulla cartina SVG */
+    .map-hotspot {
+      cursor: pointer;
+      touch-action: manipulation;
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, filter 0.25s ease;
+    }
+    .map-hotspot:hover .map-region {
+      filter: brightness(0.95);
+    }
+    .map-hotspot:hover.map-pin {
+      transform: scale(1.12);
+    }
+    .map-pin {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    svg.has-selection .map-hotspot:not(.is-selected) {
+      opacity: 0.62;
+    }
+    svg.has-selection .map-hotspot:not(.is-selected):hover {
+      opacity: 0.9;
+    }
+
+    @keyframes selectedGlowPulse {
+      0%, 100% {
+        filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.95)) drop-shadow(0 0 16px rgba(234, 88, 12, 0.7));
+      }
+      50% {
+        filter: drop-shadow(0 0 13px rgba(250, 204, 21, 1)) drop-shadow(0 0 24px rgba(234, 88, 12, 0.9));
+      }
+    }
+
+    .map-hotspot.is-selected {
+      opacity: 1 !important;
+      transform: scale(1.06);
+      animation: selectedGlowPulse 2s infinite ease-in-out;
+    }
+    .map-hotspot[data-map-id="mediterraneo"].is-selected {
+      transform: scale(1.01);
+    }
+    .map-hotspot.is-selected .map-pin {
+      transform: scale(1.22);
+    }
+    .map-hotspot.is-selected .map-region {
+      stroke: #FACC15 !important;
+      stroke-width: 5px !important;
+      filter: brightness(1.08) saturate(1.2);
+    }
+    .map-hotspot[data-map-id="mediterraneo"].is-selected .map-region {
+      fill: #38BDF8 !important;
+      fill-opacity: 1 !important;
+      stroke: #FACC15 !important;
+      stroke-width: 5px !important;
+      filter: brightness(1.1) saturate(1.15);
+    }
+    .map-hotspot[data-map-id="mediterraneo"].is-selected .med-wave {
+      stroke: #FEF08A !important;
+    }
+
+    #palestine-map-svg {
+      max-height: clamp(260px, 50vh, 460px);
+      width: auto;
+      max-width: 100%;
+    }
+
+    @media (min-width: 1280px) {
+      .lim-board-stage {
+        max-width: 86rem;
+      }
+      .lim-card-art {
+        max-height: 270px;
+      }
+    }
+
+    :fullscreen #confetti-canvas,
+    :-webkit-full-screen #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-crema text-inchiostro">
+  <!-- Canvas overlay per i coriandoli celebrativi -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Barra superiore compatta per navigazione, schermo intero e audio -->
+  <header class="bg-white border-b-2 border-sabbia shadow-sm z-40 shrink-0">
+    <div class="lim-board-stage max-w-7xl mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <button type="button" onclick="goHome()" class="btn-lim flex items-center gap-2 text-left group focus:outline-none">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-ocra text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5" viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="15" stroke="currentColor" stroke-width="2.5" fill="#FDE68A" fill-opacity="0.25" />
+            <path d="M18 5L21 15L31 18L21 21L18 31L15 21L5 18L15 15L18 5Z" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <span class="block text-[10px] font-extrabold uppercase tracking-wider text-terracotta leading-none">
+            Religione Classe 4ª Primaria
+          </span>
+          <h1 class="text-base sm:text-lg lg:text-xl font-bold text-inchiostro leading-tight">
+            La Palestina al tempo di Gesù
+          </h1>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-nav-home"
+          type="button"
+          onclick="goHome()"
+          class="hidden btn-lim px-3 py-1 rounded-xl bg-sabbia hover:bg-ocra/25 text-inchiostro font-extrabold text-xs sm:text-sm flex items-center gap-1.5 border-2 border-ocra/40"
+        >
+          <span>🏠</span>
+          <span class="hidden sm:inline">Menu Principale</span>
+        </button>
+        <button
+          id="btn-fullscreen-toggle"
+          type="button"
+          onclick="toggleBoardFullscreen()"
+          class="btn-lim px-3 py-1 rounded-xl bg-ulivo/15 hover:bg-ulivo/25 text-ulivoScuro font-extrabold text-xs sm:text-sm flex items-center gap-1.5 border-2 border-ulivo/35"
+          title="Attiva o esci da schermo intero"
+        >
+          <span id="fullscreen-icon">⛶</span>
+          <span id="fullscreen-label" class="hidden md:inline">Schermo Intero</span>
+        </button>
+        <button
+          id="btn-audio-toggle"
+          type="button"
+          onclick="toggleAudio()"
+          class="btn-lim px-3 py-1 rounded-xl bg-mare/10 hover:bg-mare/20 text-mareScuro font-extrabold text-xs sm:text-sm flex items-center gap-1.5 border-2 border-mare/30"
+          title="Attiva o disattiva suoni"
+        >
+          <span id="audio-icon">🔊</span>
+          <span id="audio-label" class="hidden md:inline">Suoni ON</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenitore principale gestito dinamicamente -->
+  <main id="app-container" class="lim-board-stage flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 pt-2 pb-2 flex flex-col justify-start">
+    <div id="status-banner" class="hidden mb-2 rounded-2xl px-4 py-2 text-xs sm:text-sm font-extrabold border-2"></div>
+  </main>
+
+  <footer class="text-center py-1 text-[11px] font-bold text-inchiostro/60 shrink-0">
+    Attività interattiva per Digital Board e Google Sites • Ripasso e Sfida a Squadre
+  </footer>
+
+  <script>
+    /**
+     * Mostra un messaggio non bloccante a schermo (senza usare alert/confirm).
+     * @param {string} message - Testo del messaggio.
+     * @param {string} [tone='info'] - Tono visivo ('info' | 'warn').
+     */
+    function showNotice(message, tone = 'info') {
+      try {
+        const banner = document.getElementById('status-banner');
+        if (!banner) return;
+        banner.textContent = message;
+        banner.className = `mb-2 rounded-2xl px-4 py-2 text-xs sm:text-sm font-extrabold border-2 animate-pop ${
+          tone === 'warn'
+            ? 'bg-terracotta/15 border-terracotta text-terracottaScuro'
+            : 'bg-mare/15 border-mare text-mareScuro'
+        }`;
+        banner.classList.remove('hidden');
+      } catch (err) {
+        console.warn('Impossibile mostrare il banner di notifica:', err);
+      }
+    }
+
+    function clearNotice() {
+      try {
+        const banner = document.getElementById('status-banner');
+        if (banner) {
+          banner.classList.add('hidden');
+          banner.textContent = '';
+        }
+      } catch (err) {
+        console.warn('Errore durante la pulizia del banner:', err);
+      }
+    }
+
+    /* =========================================================================
+       0. CONTROLLO SCHERMO INTERO PER DIGITAL BOARD
+       ========================================================================= */
+    let pseudoFullscreen = false;
+
+    function getFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function updateFullscreenButtonUI() {
+      const isFull = Boolean(getFullscreenElement()) || pseudoFullscreen;
+      const iconEl = document.getElementById('fullscreen-icon');
+      const labelEl = document.getElementById('fullscreen-label');
+      if (iconEl) iconEl.textContent = isFull ? '🗗' : '⛶';
+      if (labelEl) labelEl.textContent = isFull ? 'Esci Intero' : 'Schermo Intero';
+    }
+
+    function toggleBoardFullscreen() {
+      playSound('click');
+      const currentFs = getFullscreenElement();
+
+      if (currentFs) {
+        try {
+          if (document.exitFullscreen) {
+            document.exitFullscreen().catch(function () {});
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        } catch (err) {
+          console.warn('Uscita da schermo intero non riuscita:', err);
+        }
+        pseudoFullscreen = false;
+        document.body.classList.remove('fixed', 'inset-0', 'z-[9990]', 'overflow-y-auto');
+        updateFullscreenButtonUI();
+        return;
+      }
+
+      if (pseudoFullscreen) {
+        pseudoFullscreen = false;
+        document.body.classList.remove('fixed', 'inset-0', 'z-[9990]', 'overflow-y-auto');
+        updateFullscreenButtonUI();
+        return;
+      }
+
+      const target = document.documentElement;
+      const reqFs = target.requestFullscreen || target.webkitRequestFullscreen;
+      if (reqFs) {
+        try {
+          const promise = reqFs.call(target);
+          if (promise && typeof promise.catch === 'function') {
+            promise.catch(function () {
+              pseudoFullscreen = true;
+              document.body.classList.add('fixed', 'inset-0', 'z-[9990]', 'overflow-y-auto');
+              updateFullscreenButtonUI();
+            });
+          }
+        } catch (err) {
+          pseudoFullscreen = true;
+          document.body.classList.add('fixed', 'inset-0', 'z-[9990]', 'overflow-y-auto');
+          updateFullscreenButtonUI();
+        }
+      } else {
+        pseudoFullscreen = true;
+        document.body.classList.add('fixed', 'inset-0', 'z-[9990]', 'overflow-y-auto');
+        updateFullscreenButtonUI();
+      }
+    }
+
+    document.addEventListener('fullscreenchange', updateFullscreenButtonUI);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenButtonUI);
+
+    /* =========================================================================
+       1. MOTORE AUDIO (WEB AUDIO API - ZERO FILE ESTERNI, SICURO IN IFRAME)
+       ========================================================================= */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+      } catch (err) {
+        console.warn('AudioContext non disponibile:', err);
+      }
+    }
+
+    function toggleAudio() {
+      soundEnabled = !soundEnabled;
+      const iconEl = document.getElementById('audio-icon');
+      const labelEl = document.getElementById('audio-label');
+      if (iconEl) iconEl.textContent = soundEnabled ? '🔊' : '🔇';
+      if (labelEl) labelEl.textContent = soundEnabled ? 'Suoni ON' : 'Suoni OFF';
+      if (soundEnabled) {
+        initAudio();
+        playTone(523.25, 'sine', 0.12, 0.15, 0);
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.2, volume = 0.2, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (err) {
+        console.warn('Riproduzione tono interrotta:', err);
+      }
+    }
+
+    function playSound(effect) {
+      if (!soundEnabled) return;
+      switch (effect) {
+        case 'click':
+          playTone(440, 'triangle', 0.08, 0.12, 0);
+          break;
+        case 'flip':
+          playTone(350, 'sine', 0.1, 0.12, 0);
+          playTone(520, 'sine', 0.12, 0.12, 0.06);
+          break;
+        case 'correct':
+          playTone(523.25, 'triangle', 0.18, 0.22, 0);
+          playTone(659.25, 'triangle', 0.18, 0.22, 0.09);
+          playTone(783.99, 'triangle', 0.18, 0.22, 0.18);
+          playTone(1046.50, 'triangle', 0.35, 0.25, 0.27);
+          break;
+        case 'wrong':
+          playTone(311.13, 'sine', 0.22, 0.18, 0);
+          playTone(261.63, 'sine', 0.32, 0.18, 0.16);
+          break;
+        case 'turn':
+          playTone(587.33, 'sine', 0.14, 0.15, 0);
+          playTone(783.99, 'sine', 0.18, 0.15, 0.1);
+          break;
+        case 'win': {
+          const notes = [587.33, 783.99, 880.00, 1174.66, 987.77, 1174.66, 1567.98];
+          const times = [0, 0.11, 0.22, 0.34, 0.50, 0.62, 0.76];
+          notes.forEach((n, i) => playTone(n, 'triangle', 0.24, 0.24, times[i]));
+          playTone(392.00, 'sine', 0.45, 0.14, 0);
+          playTone(587.33, 'sine', 0.55, 0.16, 0.34);
+          break;
+        }
+      }
+    }
+
+    /* =========================================================================
+       2. ALGORITMO DI MESCOLAMENTO CASUALE (FISHER-YATES)
+       ========================================================================= */
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    /* =========================================================================
+       3. ILLUSTRAZIONI VETTORIALI SVG AUTOCONTENUTE
+       ========================================================================= */
+    const SVG_ART = {
+      galilea: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#E0F2FE" />
+          <path d="M0 125 Q60 75 130 115 T240 100 L240 180 L0 180 Z" fill="#84A98C" />
+          <path d="M0 140 Q90 105 170 135 T240 125 L240 180 L0 180 Z" fill="#588157" />
+          <g transform="translate(45,95)">
+            <rect x="11" y="18" width="6" height="16" rx="2" fill="#6F4E37" />
+            <ellipse cx="14" cy="14" rx="16" ry="11" fill="#A3B18A" />
+          </g>
+          <g transform="translate(165,88)">
+            <rect x="11" y="18" width="6" height="16" rx="2" fill="#6F4E37" />
+            <ellipse cx="14" cy="14" rx="16" ry="11" fill="#A3B18A" />
+          </g>
+          <g transform="translate(192, 36)">
+            <circle cx="0" cy="0" r="22" fill="#FFFBEB" stroke="#E09F3E" stroke-width="3" />
+            <polygon points="0,-16 5,0 -5,0" fill="#C85A32" />
+            <polygon points="0,16 5,0 -5,0" fill="#94A3B8" />
+            <text x="0" y="-25" text-anchor="middle" font-size="11" font-weight="900" fill="#C85A32">NORD</text>
+          </g>
+          <rect x="14" y="14" rx="10" width="95" height="28" fill="#3A5A40" />
+          <text x="61" y="33" text-anchor="middle" font-size="13" font-weight="800" fill="#FFF">REGIONE NORD</text>
+        </svg>`,
+      samaria: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#FEF3C7" />
+          <polygon points="15,145 75,65 135,145" fill="#D4A373" />
+          <polygon points="95,145 165,55 230,145" fill="#BC8A5F" />
+          <path d="M0 140 Q120 120 240 140 L240 180 L0 180 Z" fill="#A3B18A" />
+          <path d="M120 180 Q110 155 128 135 T120 105" stroke="#FDF8EE" stroke-width="7" fill="none" stroke-linecap="round" />
+          <rect x="62" y="14" rx="10" width="116" height="28" fill="#B87A1E" />
+          <text x="120" y="33" text-anchor="middle" font-size="13" font-weight="800" fill="#FFF">REGIONE AL CENTRO</text>
+        </svg>`,
+      giudea: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#FFEDD5" />
+          <circle cx="48" cy="45" r="20" fill="#F59E0B" />
+          <path d="M0 115 Q70 85 140 120 T240 105 L240 180 L0 180 Z" fill="#E6CCB2" />
+          <path d="M0 135 Q100 110 180 140 T240 130 L240 180 L0 180 Z" fill="#DDB892" />
+          <g transform="translate(192, 42)">
+            <circle cx="0" cy="0" r="22" fill="#FFFBEB" stroke="#C85A32" stroke-width="3" />
+            <polygon points="0,-16 5,0 -5,0" fill="#94A3B8" />
+            <polygon points="0,16 5,0 -5,0" fill="#C85A32" />
+            <text x="0" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#C85A32">SUD</text>
+          </g>
+          <rect x="14" y="14" rx="10" width="95" height="28" fill="#9E3F1D" />
+          <text x="61" y="33" text-anchor="middle" font-size="13" font-weight="800" fill="#FFF">REGIONE SUD</text>
+        </svg>`,
+      betlemme: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#1E3A5F" />
+          <circle cx="35" cy="30" r="2.5" fill="#FDE047" />
+          <circle cx="195" cy="28" r="3" fill="#FDE047" />
+          <circle cx="210" cy="65" r="2" fill="#FDE047" />
+          <path d="M135 32 Q165 25 190 42 Q160 38 135 42 Z" fill="#FDE047" opacity="0.8" />
+          <polygon points="120,16 125,29 139,29 128,37 132,50 120,42 108,50 112,37 101,29 115,29" fill="#FACC15" />
+          <path d="M0 145 Q120 125 240 145 L240 180 L0 180 Z" fill="#3A5A40" />
+          <polygon points="70,100 120,65 170,100" fill="#92400E" stroke="#78350F" stroke-width="3" />
+          <rect x="80" y="100" width="80" height="48" fill="#B45309" />
+          <rect x="92" y="108" width="56" height="40" fill="#FEF3C7" />
+          <path d="M106 135 L134 135 L129 147 L111 147 Z" fill="#92400E" />
+          <circle cx="120" cy="129" r="7" fill="#FDBA74" />
+          <circle cx="120" cy="121" r="9" fill="none" stroke="#FACC15" stroke-width="2" />
+        </svg>`,
+      nazareth: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#BAE6FD" />
+          <path d="M0 135 Q120 120 240 135 L240 180 L0 180 Z" fill="#65A30D" />
+          <rect x="65" y="75" width="95" height="68" rx="4" fill="#FDE68A" stroke="#B45309" stroke-width="3" />
+          <path d="M95 143 L95 110 A15 15 0 0 1 125 110 L125 143 Z" fill="#78350F" />
+          <rect x="135" y="92" width="14" height="16" rx="2" fill="#78350F" />
+          <polygon points="45,143 65,143 65,95" fill="#D97706" stroke="#B45309" stroke-width="2" />
+          <rect x="178" y="82" width="8" height="60" fill="#78350F" />
+          <path d="M182 82 Q158 68 150 85" stroke="#15803D" stroke-width="6" fill="none" stroke-linecap="round" />
+          <path d="M182 82 Q206 68 214 85" stroke="#15803D" stroke-width="6" fill="none" stroke-linecap="round" />
+          <path d="M182 82 Q165 56 155 64" stroke="#16A34A" stroke-width="6" fill="none" stroke-linecap="round" />
+          <path d="M182 82 Q199 56 209 64" stroke="#16A34A" stroke-width="6" fill="none" stroke-linecap="round" />
+        </svg>`,
+      gerusalemme: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#FEF3C7" />
+          <rect x="20" y="95" width="200" height="55" fill="#E7E5E4" stroke="#78716C" stroke-width="3" />
+          <rect x="20" y="85" width="18" height="10" fill="#D6D3D1" />
+          <rect x="52" y="85" width="18" height="10" fill="#D6D3D1" />
+          <rect x="84" y="85" width="18" height="10" fill="#D6D3D1" />
+          <rect x="138" y="85" width="18" height="10" fill="#D6D3D1" />
+          <rect x="170" y="85" width="18" height="10" fill="#D6D3D1" />
+          <rect x="202" y="85" width="18" height="10" fill="#D6D3D1" />
+          <path d="M75 150 Q120 90 165 150 Z" fill="#A8A29E" />
+          <rect x="116" y="34" width="8" height="66" rx="2" fill="#78350F" />
+          <rect x="98" y="50" width="44" height="8" rx="2" fill="#78350F" />
+          <circle cx="120" cy="54" r="28" fill="none" stroke="#F59E0B" stroke-width="3" stroke-dasharray="6 5" />
+          <path d="M0 150 L240 150 L240 180 L0 180 Z" fill="#588157" />
+        </svg>`,
+      scheda_mediterraneo: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#EFE6D5" />
+          <path d="M16 18 L52 18 L44 162 L16 162 Z" fill="#38BDF8" stroke="#FACC15" stroke-width="4" />
+          <path d="M52 18 L142 18 L142 66 L50 66 Z" fill="#A7C957" stroke="#3A5A40" stroke-width="2" />
+          <text x="97" y="46" text-anchor="middle" font-size="11" font-weight="900" fill="#1E3A1E">GALILEA</text>
+          <path d="M50 66 L142 66 L140 112 L48 112 Z" fill="#F4D58D" stroke="#9C6644" stroke-width="2" />
+          <text x="95" y="93" text-anchor="middle" font-size="11" font-weight="900" fill="#5C3A21">SAMARIA</text>
+          <path d="M48 112 L140 112 L136 162 L44 162 Z" fill="#E6B89C" stroke="#9E3F1D" stroke-width="2" />
+          <text x="91" y="141" text-anchor="middle" font-size="11" font-weight="900" fill="#6B2710">GIUDEA</text>
+          <ellipse cx="143" cy="44" rx="9" ry="15" fill="#0284C7" stroke="#0C4A6E" stroke-width="2" />
+          <path d="M143 59 Q138 86 143 110" stroke="#0284C7" stroke-width="5" fill="none" stroke-linecap="round" />
+          <rect x="133" y="106" width="16" height="54" rx="8" fill="#0369A1" stroke="#0C4A6E" stroke-width="2" />
+          <rect x="58" y="69" width="76" height="40" rx="8" fill="#0C4A6E" stroke="#FACC15" stroke-width="2.5" />
+          <text x="96" y="86" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FFF">MAR</text>
+          <text x="96" y="100" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FDE047">MEDITERRANEO</text>
+          <line x1="58" y1="89" x2="36" y2="89" stroke="#FACC15" stroke-width="3" stroke-linecap="round" />
+        </svg>`,
+      scheda_tiberiade: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#EFE6D5" />
+          <path d="M16 18 L52 18 L44 162 L16 162 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="2" />
+          <path d="M52 18 L140 18 L140 66 L50 66 Z" fill="#A7C957" stroke="#3A5A40" stroke-width="2" />
+          <text x="94" y="46" text-anchor="middle" font-size="11" font-weight="900" fill="#1E3A1E">GALILEA</text>
+          <path d="M50 66 L140 66 L138 112 L48 112 Z" fill="#F4D58D" stroke="#9C6644" stroke-width="2" />
+          <text x="93" y="93" text-anchor="middle" font-size="11" font-weight="900" fill="#5C3A21">SAMARIA</text>
+          <path d="M48 112 L140 112 L134 162 L44 162 Z" fill="#E6B89C" stroke="#9E3F1D" stroke-width="2" />
+          <text x="89" y="141" text-anchor="middle" font-size="11" font-weight="900" fill="#6B2710">GIUDEA</text>
+          <ellipse cx="141" cy="44" rx="10" ry="16" fill="#0284C7" stroke="#FACC15" stroke-width="4" />
+          <path d="M141 60 Q136 86 141 110" stroke="#0284C7" stroke-width="5" fill="none" stroke-linecap="round" />
+          <rect x="131" y="106" width="16" height="54" rx="8" fill="#0369A1" stroke="#0C4A6E" stroke-width="2" />
+          <rect x="154" y="22" width="74" height="40" rx="8" fill="#0C4A6E" stroke="#FACC15" stroke-width="2.5" />
+          <text x="191" y="39" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FFF">LAGO DI</text>
+          <text x="191" y="53" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FDE047">TIBERIADE</text>
+          <line x1="154" y1="42" x2="151" y2="42" stroke="#FACC15" stroke-width="3" stroke-linecap="round" />
+        </svg>`,
+      scheda_giordano: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#EFE6D5" />
+          <path d="M16 18 L52 18 L44 162 L16 162 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="2" />
+          <path d="M52 18 L140 18 L140 66 L50 66 Z" fill="#A7C957" stroke="#3A5A40" stroke-width="2" />
+          <text x="94" y="46" text-anchor="middle" font-size="11" font-weight="900" fill="#1E3A1E">GALILEA</text>
+          <path d="M50 66 L140 66 L138 112 L48 112 Z" fill="#F4D58D" stroke="#9C6644" stroke-width="2" />
+          <text x="93" y="93" text-anchor="middle" font-size="11" font-weight="900" fill="#5C3A21">SAMARIA</text>
+          <path d="M48 112 L140 112 L134 162 L44 162 Z" fill="#E6B89C" stroke="#9E3F1D" stroke-width="2" />
+          <text x="89" y="141" text-anchor="middle" font-size="11" font-weight="900" fill="#6B2710">GIUDEA</text>
+          <ellipse cx="141" cy="44" rx="9" ry="15" fill="#0284C7" stroke="#0C4A6E" stroke-width="2" />
+          <path d="M141 59 Q136 86 141 110" stroke="#FACC15" stroke-width="9" fill="none" stroke-linecap="round" />
+          <path d="M141 59 Q136 86 141 110" stroke="#0284C7" stroke-width="5" fill="none" stroke-linecap="round" />
+          <rect x="131" y="106" width="16" height="54" rx="8" fill="#0369A1" stroke="#0C4A6E" stroke-width="2" />
+          <rect x="154" y="68" width="74" height="40" rx="8" fill="#0C4A6E" stroke="#FACC15" stroke-width="2.5" />
+          <text x="191" y="85" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FFF">FIUME</text>
+          <text x="191" y="99" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FDE047">GIORDANO</text>
+          <line x1="154" y1="88" x2="143" y2="88" stroke="#FACC15" stroke-width="3" stroke-linecap="round" />
+        </svg>`,
+      scheda_marmorto: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#EFE6D5" />
+          <path d="M16 18 L52 18 L44 162 L16 162 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="2" />
+          <path d="M52 18 L140 18 L140 66 L50 66 Z" fill="#A7C957" stroke="#3A5A40" stroke-width="2" />
+          <text x="94" y="46" text-anchor="middle" font-size="11" font-weight="900" fill="#1E3A1E">GALILEA</text>
+          <path d="M50 66 L140 66 L138 112 L48 112 Z" fill="#F4D58D" stroke="#9C6644" stroke-width="2" />
+          <text x="93" y="93" text-anchor="middle" font-size="11" font-weight="900" fill="#5C3A21">SAMARIA</text>
+          <path d="M48 112 L140 112 L134 162 L44 162 Z" fill="#E6B89C" stroke="#9E3F1D" stroke-width="2" />
+          <text x="89" y="141" text-anchor="middle" font-size="11" font-weight="900" fill="#6B2710">GIUDEA</text>
+          <ellipse cx="141" cy="44" rx="9" ry="15" fill="#0284C7" stroke="#0C4A6E" stroke-width="2" />
+          <path d="M141 59 Q136 86 141 110" stroke="#0284C7" stroke-width="5" fill="none" stroke-linecap="round" />
+          <rect x="131" y="106" width="16" height="54" rx="8" fill="#0369A1" stroke="#FACC15" stroke-width="4" />
+          <rect x="154" y="114" width="74" height="40" rx="8" fill="#0C4A6E" stroke="#FACC15" stroke-width="2.5" />
+          <text x="191" y="131" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FFF">MAR</text>
+          <text x="191" y="145" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FDE047">MORTO</text>
+          <line x1="154" y1="134" x2="147" y2="134" stroke="#FACC15" stroke-width="3" stroke-linecap="round" />
+        </svg>`,
+      quiz_mediterraneo: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#EFE6D5" />
+          <path d="M16 18 L52 18 L44 162 L16 162 Z" fill="#38BDF8" stroke="#FACC15" stroke-width="4" />
+          <path d="M52 18 L142 18 L142 66 L50 66 Z" fill="#A7C957" stroke="#3A5A40" stroke-width="2" />
+          <text x="97" y="46" text-anchor="middle" font-size="11" font-weight="900" fill="#1E3A1E">GALILEA</text>
+          <path d="M50 66 L142 66 L140 112 L48 112 Z" fill="#F4D58D" stroke="#9C6644" stroke-width="2" />
+          <text x="95" y="93" text-anchor="middle" font-size="11" font-weight="900" fill="#5C3A21">SAMARIA</text>
+          <path d="M48 112 L140 112 L136 162 L44 162 Z" fill="#E6B89C" stroke="#9E3F1D" stroke-width="2" />
+          <text x="91" y="141" text-anchor="middle" font-size="11" font-weight="900" fill="#6B2710">GIUDEA</text>
+          <ellipse cx="143" cy="44" rx="9" ry="15" fill="#0284C7" stroke="#0C4A6E" stroke-width="2" />
+          <path d="M143 59 Q138 86 143 110" stroke="#0284C7" stroke-width="5" fill="none" stroke-linecap="round" />
+          <rect x="133" y="106" width="16" height="54" rx="8" fill="#0369A1" stroke="#0C4A6E" stroke-width="2" />
+          <line x1="94" y1="88" x2="48" y2="88" stroke="#FACC15" stroke-width="9" stroke-linecap="round" />
+          <line x1="94" y1="88" x2="48" y2="88" stroke="#DC2626" stroke-width="5" stroke-linecap="round" />
+          <polygon points="35,88 51,78 51,98" fill="#DC2626" stroke="#FACC15" stroke-width="2" />
+        </svg>`,
+      quiz_tiberiade: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#EFE6D5" />
+          <path d="M16 18 L52 18 L44 162 L16 162 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="2" />
+          <path d="M52 18 L140 18 L140 66 L50 66 Z" fill="#A7C957" stroke="#3A5A40" stroke-width="2" />
+          <text x="94" y="46" text-anchor="middle" font-size="11" font-weight="900" fill="#1E3A1E">GALILEA</text>
+          <path d="M50 66 L140 66 L138 112 L48 112 Z" fill="#F4D58D" stroke="#9C6644" stroke-width="2" />
+          <text x="93" y="93" text-anchor="middle" font-size="11" font-weight="900" fill="#5C3A21">SAMARIA</text>
+          <path d="M48 112 L140 112 L134 162 L44 162 Z" fill="#E6B89C" stroke="#9E3F1D" stroke-width="2" />
+          <text x="89" y="141" text-anchor="middle" font-size="11" font-weight="900" fill="#6B2710">GIUDEA</text>
+          <ellipse cx="141" cy="44" rx="10" ry="16" fill="#0284C7" stroke="#FACC15" stroke-width="4" />
+          <path d="M141 60 Q136 86 141 110" stroke="#0284C7" stroke-width="5" fill="none" stroke-linecap="round" />
+          <rect x="131" y="106" width="16" height="54" rx="8" fill="#0369A1" stroke="#0C4A6E" stroke-width="2" />
+          <line x1="196" y1="44" x2="162" y2="44" stroke="#FACC15" stroke-width="9" stroke-linecap="round" />
+          <line x1="196" y1="44" x2="162" y2="44" stroke="#DC2626" stroke-width="5" stroke-linecap="round" />
+          <polygon points="152,44 165,35 165,53" fill="#DC2626" stroke="#FACC15" stroke-width="2" />
+        </svg>`,
+      quiz_giordano: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#EFE6D5" />
+          <path d="M16 18 L52 18 L44 162 L16 162 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="2" />
+          <path d="M52 18 L140 18 L140 66 L50 66 Z" fill="#A7C957" stroke="#3A5A40" stroke-width="2" />
+          <text x="94" y="46" text-anchor="middle" font-size="11" font-weight="900" fill="#1E3A1E">GALILEA</text>
+          <path d="M50 66 L140 66 L138 112 L48 112 Z" fill="#F4D58D" stroke="#9C6644" stroke-width="2" />
+          <text x="93" y="93" text-anchor="middle" font-size="11" font-weight="900" fill="#5C3A21">SAMARIA</text>
+          <path d="M48 112 L140 112 L134 162 L44 162 Z" fill="#E6B89C" stroke="#9E3F1D" stroke-width="2" />
+          <text x="89" y="141" text-anchor="middle" font-size="11" font-weight="900" fill="#6B2710">GIUDEA</text>
+          <ellipse cx="141" cy="44" rx="9" ry="15" fill="#0284C7" stroke="#0C4A6E" stroke-width="2" />
+          <path d="M141 59 Q136 86 141 110" stroke="#FACC15" stroke-width="9" fill="none" stroke-linecap="round" />
+          <path d="M141 59 Q136 86 141 110" stroke="#0284C7" stroke-width="5" fill="none" stroke-linecap="round" />
+          <rect x="131" y="106" width="16" height="54" rx="8" fill="#0369A1" stroke="#0C4A6E" stroke-width="2" />
+          <line x1="196" y1="84" x2="153" y2="84" stroke="#FACC15" stroke-width="9" stroke-linecap="round" />
+          <line x1="196" y1="84" x2="153" y2="84" stroke="#DC2626" stroke-width="5" stroke-linecap="round" />
+          <polygon points="143,84 156,75 156,93" fill="#DC2626" stroke="#FACC15" stroke-width="2" />
+        </svg>`,
+      quiz_marmorto: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#EFE6D5" />
+          <path d="M16 18 L52 18 L44 162 L16 162 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="2" />
+          <path d="M52 18 L140 18 L140 66 L50 66 Z" fill="#A7C957" stroke="#3A5A40" stroke-width="2" />
+          <text x="94" y="46" text-anchor="middle" font-size="11" font-weight="900" fill="#1E3A1E">GALILEA</text>
+          <path d="M50 66 L140 66 L138 112 L48 112 Z" fill="#F4D58D" stroke="#9C6644" stroke-width="2" />
+          <text x="93" y="93" text-anchor="middle" font-size="11" font-weight="900" fill="#5C3A21">SAMARIA</text>
+          <path d="M48 112 L140 112 L134 162 L44 162 Z" fill="#E6B89C" stroke="#9E3F1D" stroke-width="2" />
+          <text x="89" y="141" text-anchor="middle" font-size="11" font-weight="900" fill="#6B2710">GIUDEA</text>
+          <ellipse cx="141" cy="44" rx="9" ry="15" fill="#0284C7" stroke="#0C4A6E" stroke-width="2" />
+          <path d="M141 59 Q136 86 141 110" stroke="#0284C7" stroke-width="5" fill="none" stroke-linecap="round" />
+          <rect x="131" y="106" width="16" height="54" rx="8" fill="#0369A1" stroke="#FACC15" stroke-width="4" />
+          <line x1="196" y1="133" x2="160" y2="133" stroke="#FACC15" stroke-width="9" stroke-linecap="round" />
+          <line x1="196" y1="133" x2="160" y2="133" stroke="#DC2626" stroke-width="5" stroke-linecap="round" />
+          <polygon points="151,133 164,124 164,142" fill="#DC2626" stroke="#FACC15" stroke-width="2" />
+        </svg>`,
+      governatore: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#FEE2E2" />
+          <rect x="24" y="20" width="24" height="140" fill="#E7E5E4" />
+          <rect x="125" y="75" width="75" height="75" rx="10" fill="#92400E" />
+          <circle cx="162" cy="56" r="20" fill="#FDBA74" />
+          <path d="M144 48 Q162 34 180 48" stroke="#15803D" stroke-width="5" fill="none" stroke-linecap="round" />
+          <circle cx="155" cy="55" r="2.5" fill="#1E293B" />
+          <circle cx="168" cy="55" r="2.5" fill="#1E293B" />
+          <path d="M156 65 Q162 62 168 65" stroke="#1E293B" stroke-width="2" fill="none" />
+          <path d="M132 145 L140 78 L184 78 L192 145 Z" fill="#FFFFFF" />
+          <path d="M142 78 L182 135" stroke="#DC2626" stroke-width="12" />
+          <circle cx="78" cy="65" r="17" fill="#FDBA74" />
+          <path d="M60 62 A18 18 0 0 1 96 62 Z" fill="#94A3B8" />
+          <rect x="75" y="38" width="6" height="10" fill="#DC2626" />
+          <rect x="60" y="82" width="36" height="63" rx="6" fill="#DC2626" />
+          <line x1="106" y1="25" x2="106" y2="155" stroke="#475569" stroke-width="4" />
+          <polygon points="106,15 100,30 112,30" fill="#94A3B8" />
+        </svg>`,
+      pubblicani: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#FEF3C7" />
+          <rect x="35" y="115" width="170" height="50" rx="8" fill="#92400E" />
+          <circle cx="120" cy="58" r="22" fill="#FDBA74" />
+          <path d="M98 48 Q120 32 142 48 Z" fill="#451A03" />
+          <circle cx="113" cy="56" r="2.5" fill="#1E293B" />
+          <circle cx="127" cy="56" r="2.5" fill="#1E293B" />
+          <path d="M112 66 Q120 73 128 66" stroke="#1E293B" stroke-width="2.5" fill="none" />
+          <path d="M88 115 L96 80 L144 80 L152 115 Z" fill="#D97706" />
+          <path d="M148 92 Q135 125 168 125 Q200 125 186 92 Z" fill="#FBBF24" stroke="#B45309" stroke-width="3" />
+          <circle cx="167" cy="108" r="9" fill="#F59E0B" />
+          <text x="167" y="112" text-anchor="middle" font-size="12" font-weight="900" fill="#78350F">$</text>
+          <circle cx="72" cy="108" r="8" fill="#FACC15" stroke="#B45309" stroke-width="2" />
+          <circle cx="88" cy="110" r="8" fill="#FACC15" stroke="#B45309" stroke-width="2" />
+        </svg>`,
+      sadducei: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#EDE9FE" />
+          <rect x="18" y="18" width="20" height="145" fill="#E7E5E4" />
+          <circle cx="76" cy="56" r="20" fill="#FDBA74" />
+          <path d="M58 48 Q76 34 94 48" stroke="#15803D" stroke-width="5" fill="none" stroke-linecap="round" />
+          <circle cx="72" cy="55" r="2.2" fill="#1E293B" />
+          <circle cx="84" cy="55" r="2.2" fill="#1E293B" />
+          <path d="M74 64 Q80 68 85 64" stroke="#1E293B" stroke-width="2" fill="none" />
+          <path d="M48 155 L56 78 L96 78 L104 155 Z" fill="#FFFFFF" />
+          <path d="M58 78 L94 138" stroke="#DC2626" stroke-width="11" />
+          <circle cx="164" cy="54" r="21" fill="#FDBA74" />
+          <rect x="141" y="34" width="46" height="11" rx="5" fill="#6D28D9" />
+          <circle cx="157" cy="54" r="2.2" fill="#1E293B" />
+          <circle cx="169" cy="54" r="2.2" fill="#1E293B" />
+          <path d="M157 64 Q163 68 169 64" stroke="#1E293B" stroke-width="2" fill="none" />
+          <path d="M132 155 L142 77 L186 77 L196 155 Z" fill="#7C3AED" />
+          <rect x="157" y="77" width="14" height="78" fill="#FBBF24" />
+          <path d="M150 81 Q164 98 178 81" stroke="#FACC15" stroke-width="3.5" fill="none" />
+          <path d="M188 102 Q178 124 198 124 Q218 124 208 102 Z" fill="#FBBF24" stroke="#B45309" stroke-width="2.5" />
+          <text x="198" y="118" text-anchor="middle" font-size="11" font-weight="900" fill="#78350F">$</text>
+          <path d="M94 94 L118 106" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" />
+          <path d="M144 94 L122 106" stroke="#7C3AED" stroke-width="11" stroke-linecap="round" />
+          <circle cx="120" cy="106" r="8" fill="#FDBA74" stroke="#92400E" stroke-width="2" />
+        </svg>`,
+      zeloti: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#FFEDD5" />
+          <circle cx="115" cy="56" r="22" fill="#FDBA74" />
+          <rect x="93" y="42" width="44" height="8" rx="3" fill="#C85A32" />
+          <line x1="104" y1="50" x2="112" y2="53" stroke="#1E293B" stroke-width="3" />
+          <line x1="126" y1="50" x2="118" y2="53" stroke="#1E293B" stroke-width="3" />
+          <circle cx="108" cy="57" r="2.5" fill="#1E293B" />
+          <circle cx="122" cy="57" r="2.5" fill="#1E293B" />
+          <path d="M82 155 L92 80 L138 80 L148 155 Z" fill="#9A3412" />
+          <line x1="165" y1="22" x2="152" y2="160" stroke="#78350F" stroke-width="7" stroke-linecap="round" />
+          <polygon points="166,14 157,34 173,35" fill="#64748B" />
+          <circle cx="72" cy="92" r="11" fill="#FDBA74" />
+        </svg>`,
+      leviti: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#DCFCE7" />
+          <circle cx="88" cy="56" r="21" fill="#FDBA74" />
+          <path d="M67 48 A21 21 0 0 1 109 48 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2" />
+          <circle cx="82" cy="56" r="2.5" fill="#1E293B" />
+          <circle cx="95" cy="56" r="2.5" fill="#1E293B" />
+          <path d="M82 65 Q88 70 95 65" stroke="#1E293B" stroke-width="2.5" fill="none" />
+          <path d="M58 155 L67 78 L109 78 L118 155 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+          <rect x="67" y="108" width="42" height="10" fill="#588157" />
+          <rect x="150" y="95" width="24" height="60" fill="#E2E8F0" />
+          <path d="M136 82 L188 82 L180 98 L144 98 Z" fill="#F59E0B" />
+          <path d="M111 90 Q128 80 144 88 L138 102 Q122 96 111 90 Z" fill="#38BDF8" />
+          <g transform="translate(184, 122)">
+            <path d="M2 8 L28 8 L24 33 L6 33 Z" fill="#60A5FA" stroke="#1D4ED8" stroke-width="2.5" />
+            <ellipse cx="15" cy="8" rx="13" ry="3.5" fill="#93C5FD" stroke="#1D4ED8" stroke-width="2" />
+            <path d="M3 8 Q15 -5 27 8" stroke="#475569" stroke-width="2.5" fill="none" />
+          </g>
+        </svg>`,
+      farisei: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#E0F2FE" />
+          <circle cx="95" cy="54" r="21" fill="#FDBA74" />
+          <path d="M78 62 Q95 95 112 62" fill="#475569" />
+          <path d="M74 46 A21 21 0 0 1 116 46 Z" fill="#1E3A8A" />
+          <circle cx="88" cy="52" r="2.5" fill="#1E293B" />
+          <circle cx="102" cy="52" r="2.5" fill="#1E293B" />
+          <path d="M62 155 L72 76 L118 76 L128 155 Z" fill="#1D4ED8" />
+          <rect x="135" y="45" width="64" height="84" rx="4" fill="#FEF3C7" stroke="#B45309" stroke-width="3" />
+          <rect x="130" y="38" width="74" height="10" rx="5" fill="#92400E" />
+          <rect x="130" y="126" width="74" height="10" rx="5" fill="#92400E" />
+          <line x1="146" y1="62" x2="188" y2="62" stroke="#78350F" stroke-width="3" />
+          <line x1="146" y1="76" x2="188" y2="76" stroke="#78350F" stroke-width="3" />
+          <line x1="146" y1="90" x2="188" y2="90" stroke="#78350F" stroke-width="3" />
+          <line x1="146" y1="104" x2="176" y2="104" stroke="#78350F" stroke-width="3" />
+        </svg>`,
+      sacerdoti: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#FEF9C3" />
+          <circle cx="64" cy="54" r="18" fill="#FDBA74" />
+          <path d="M46 43 Q64 13 82 43 Z" fill="#FFFFFF" stroke="#EAB308" stroke-width="3" />
+          <path d="M49 60 Q64 85 79 60" fill="#94A3B8" />
+          <circle cx="58" cy="52" r="2.2" fill="#1E293B" />
+          <circle cx="70" cy="52" r="2.2" fill="#1E293B" />
+          <path d="M34 162 L43 76 L85 76 L94 162 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+          <rect x="50" y="84" width="28" height="34" rx="4" fill="#FACC15" stroke="#B45309" stroke-width="2" />
+          <circle cx="57" cy="90" r="2.3" fill="#EF4444" /><circle cx="64" cy="90" r="2.3" fill="#3B82F6" /><circle cx="71" cy="90" r="2.3" fill="#22C55E" />
+          <circle cx="57" cy="97" r="2.3" fill="#A855F7" /><circle cx="64" cy="97" r="2.3" fill="#EC4899" /><circle cx="71" cy="97" r="2.3" fill="#06B6D4" />
+          <circle cx="57" cy="104" r="2.3" fill="#F97316" /><circle cx="64" cy="104" r="2.3" fill="#10B981" /><circle cx="71" cy="104" r="2.3" fill="#6366F1" />
+          <circle cx="57" cy="111" r="2.3" fill="#E11D48" /><circle cx="64" cy="111" r="2.3" fill="#0284C7" /><circle cx="71" cy="111" r="2.3" fill="#84CC16" />
+          <line x1="100" y1="88" x2="100" y2="116" stroke="#B45309" stroke-width="2.5" />
+          <path d="M91 116 L109 116 L105 127 L95 127 Z" fill="#F59E0B" />
+          <circle cx="174" cy="62" r="17" fill="#FDBA74" />
+          <path d="M157 55 A17 17 0 0 1 191 55 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" />
+          <path d="M161 68 Q174 88 187 68" fill="#64748B" />
+          <circle cx="168" cy="60" r="2.2" fill="#1E293B" /><circle cx="179" cy="60" r="2.2" fill="#1E293B" />
+          <path d="M154 88 L138 64" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" />
+          <path d="M192 88 L208 64" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" />
+          <circle cx="137" cy="62" r="5" fill="#FDBA74" /><circle cx="209" cy="62" r="5" fill="#FDBA74" />
+          <path d="M148 162 L155 82 L193 82 L200 162 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+          <rect x="155" y="108" width="38" height="9" fill="#EAB308" />
+          <path d="M122 122 L152 122 L146 135 L128 135 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2" />
+          <line x1="137" y1="135" x2="137" y2="162" stroke="#B45309" stroke-width="4" />
+          <line x1="125" y1="162" x2="149" y2="162" stroke="#B45309" stroke-width="4" stroke-linecap="round" />
+          <path d="M133 116 Q124 96 136 76 Q146 56 132 34" stroke="#64748B" stroke-width="3" fill="none" stroke-linecap="round" />
+          <path d="M142 114 Q151 94 140 74 Q130 54 144 30" stroke="#94A3B8" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-dasharray="4 3" />
+        </svg>`,
+      tempio: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#FEF3C7" />
+          <rect x="25" y="75" width="190" height="75" fill="#F5F5F4" stroke="#A8A29E" stroke-width="2.5" />
+          <rect x="65" y="34" width="110" height="116" fill="#FFFFFF" stroke="#D97706" stroke-width="3" />
+          <rect x="65" y="34" width="110" height="14" fill="#F59E0B" />
+          <rect x="82" y="56" width="14" height="94" fill="#FDE68A" stroke="#B45309" stroke-width="2" />
+          <rect x="144" y="56" width="14" height="94" fill="#FDE68A" stroke="#B45309" stroke-width="2" />
+          <rect x="104" y="78" width="32" height="72" fill="#B45309" />
+          <polygon points="75,150 165,150 180,170 60,170" fill="#D6D3D1" stroke="#78716C" stroke-width="2" />
+          <line x1="70" y1="157" x2="170" y2="157" stroke="#78716C" stroke-width="2" />
+          <line x1="65" y1="164" x2="175" y2="164" stroke="#78716C" stroke-width="2" />
+        </svg>`,
+      sinagoga: `
+        <svg viewBox="0 0 240 180" class="w-full h-full">
+          <rect width="240" height="180" rx="18" fill="#E0F2FE" />
+          <polygon points="22,78 65,45 108,78" fill="#C85A32" />
+          <rect x="28" y="78" width="74" height="68" fill="#FFFBEB" stroke="#B45309" stroke-width="2.5" />
+          <path d="M53 146 L53 112 A12 12 0 0 1 77 112 L77 146 Z" fill="#92400E" />
+          <circle cx="170" cy="66" r="17" fill="#FDBA74" />
+          <path d="M153 60 A17 17 0 0 1 187 60 Z" fill="#FFFFFF" stroke="#64748B" stroke-width="2" />
+          <path d="M145 132 L152 84 L188 84 L195 132 Z" fill="#3B82F6" />
+          <rect x="154" y="92" width="32" height="24" rx="2" fill="#FEF3C7" stroke="#B45309" stroke-width="2" />
+          <rect x="115" y="138" width="108" height="16" rx="6" fill="#E09F3E" />
+          <circle cx="136" cy="122" r="11" fill="#FDBA74" />
+          <path d="M126 116 A10 10 0 0 1 146 116 Z" fill="#1E293B" />
+          <circle cx="204" cy="122" r="11" fill="#FDBA74" />
+          <path d="M194 116 A10 10 0 0 1 214 116 Z" fill="#78350F" />
+        </svg>`,
+    };
+
+    /* =========================================================================
+       4. DATABASE CONTENUTI DIDATTICI
+       ========================================================================= */
+    const TOPICS = {
+      luoghi: {
+        id: 'luoghi',
+        title: 'Luoghi della Palestina',
+        subtitle: 'Regioni, città, mari, laghi e fiumi',
+        color: 'ulivo',
+        bgClass: 'bg-ulivo',
+        textClass: 'text-ulivoScuro',
+        borderClass: 'border-ulivo',
+        icon: '🗺️',
+        cards: [
+          {
+            id: 'galilea',
+            term: 'Galilea',
+            category: 'regione',
+            badge: 'Regione',
+            definition: 'È la regione che si trova al NORD della Palestina. Qui Gesù è cresciuto e ha compiuto molti miracoli.',
+            svg: SVG_ART.galilea,
+            mapTarget: 'galilea',
+          },
+          {
+            id: 'samaria',
+            term: 'Samaria',
+            category: 'regione',
+            badge: 'Regione',
+            definition: 'È la regione che si trova al CENTRO della Palestina, tra la Galilea e la Giudea.',
+            svg: SVG_ART.samaria,
+            mapTarget: 'samaria',
+          },
+          {
+            id: 'giudea',
+            term: 'Giudea',
+            category: 'regione',
+            badge: 'Regione',
+            definition: 'È la regione che si trova al SUD della Palestina. Qui si trovano Betlemme e Gerusalemme.',
+            svg: SVG_ART.giudea,
+            mapTarget: 'giudea',
+          },
+          {
+            id: 'betlemme',
+            term: 'Betlemme',
+            category: 'citta',
+            badge: 'Città',
+            definition: 'È la città della Giudea dove è NATO Gesù.',
+            svg: SVG_ART.betlemme,
+            mapTarget: 'betlemme',
+          },
+          {
+            id: 'nazareth',
+            term: 'Nazareth',
+            category: 'citta',
+            badge: 'Città',
+            definition: 'È il villaggio della Galilea dove è CRESCIUTO Gesù con Maria e Giuseppe.',
+            svg: SVG_ART.nazareth,
+            mapTarget: 'nazareth',
+          },
+          {
+            id: 'gerusalemme',
+            term: 'Gerusalemme',
+            category: 'citta',
+            badge: 'Città',
+            definition: 'È la città principale della Giudea dove Gesù è MORTO e RISORTO (e dove sorgeva il Tempio).',
+            svg: SVG_ART.gerusalemme,
+            mapTarget: 'gerusalemme',
+          },
+          {
+            id: 'mediterraneo',
+            term: 'Mar Mediterraneo',
+            category: 'mare',
+            badge: 'Mare (Ovest)',
+            definition: 'È il grande mare che bagna la Palestina a OVEST.',
+            svg: SVG_ART.scheda_mediterraneo,
+            quizSvg: SVG_ART.quiz_mediterraneo,
+            quizPrompt: 'Osserva la cartina muta e la freccia: qual è il grande mare che bagna la Palestina a OVEST?',
+            mapTarget: 'mediterraneo',
+          },
+          {
+            id: 'tiberiade',
+            term: 'Lago di Tiberiade',
+            category: 'lago',
+            badge: 'Lago (Nord-Est)',
+            definition: "È il lago d'acqua dolce che si trova a NORD-EST, vicino alla Galilea.",
+            svg: SVG_ART.scheda_tiberiade,
+            quizSvg: SVG_ART.quiz_tiberiade,
+            quizPrompt: "Osserva la cartina muta e la freccia: qual è il lago d'acqua dolce a NORD-EST, vicino alla Galilea?",
+            mapTarget: 'tiberiade',
+          },
+          {
+            id: 'giordano',
+            term: 'Fiume Giordano',
+            category: 'fiume',
+            badge: 'Fiume (Est)',
+            definition: 'È il fiume a EST che collega il Lago di Tiberiade al Mar Morto.',
+            svg: SVG_ART.scheda_giordano,
+            quizSvg: SVG_ART.quiz_giordano,
+            quizPrompt: 'Osserva la cartina muta e la freccia: qual è il fiume a EST che collega il lago a nord con quello a sud?',
+            mapTarget: 'giordano',
+          },
+          {
+            id: 'marmorto',
+            term: 'Mar Morto',
+            category: 'mare',
+            badge: 'Lago salato (Sud-Est)',
+            definition: 'È il mare (lago molto salato) che si trova a SUD-EST della Palestina.',
+            svg: SVG_ART.scheda_marmorto,
+            quizSvg: SVG_ART.quiz_marmorto,
+            quizPrompt: 'Osserva la cartina muta e la freccia: qual è il lago molto salato che si trova a SUD-EST della Palestina?',
+            mapTarget: 'marmorto',
+          },
+        ],
+      },
+      gruppi: {
+        id: 'gruppi',
+        title: 'Gruppi politici e religiosi',
+        subtitle: 'Chi viveva e comandava in Palestina',
+        color: 'terracotta',
+        bgClass: 'bg-terracotta',
+        textClass: 'text-terracottaScuro',
+        borderClass: 'border-terracotta',
+        icon: '👥',
+        cards: [
+          {
+            id: 'governatore',
+            term: 'Governatore romano',
+            category: 'gruppo',
+            badge: 'Autorità politica',
+            definition: "Rappresentava l'imperatore romano in Palestina (al tempo di Gesù era Ponzio Pilato).",
+            svg: SVG_ART.governatore,
+          },
+          {
+            id: 'pubblicani',
+            term: 'Pubblicani',
+            category: 'gruppo',
+            badge: 'Esattori',
+            definition: 'Riscuotevano le tasse per conto dei Romani. Erano odiati dalla gente perché chiedevano più denaro per sé.',
+            svg: SVG_ART.pubblicani,
+          },
+          {
+            id: 'sadducei',
+            term: 'Sadducei',
+            category: 'gruppo',
+            badge: 'Gruppo ricco',
+            definition: 'Erano persone ricche e potenti che collaboravano con i Romani.',
+            svg: SVG_ART.sadducei,
+          },
+          {
+            id: 'zeloti',
+            term: 'Zeloti',
+            category: 'gruppo',
+            badge: 'Ribelli',
+            definition: 'Cercavano di cacciare i Romani dalla Palestina attraverso rivolte armate.',
+            svg: SVG_ART.zeloti,
+          },
+          {
+            id: 'leviti',
+            term: 'Leviti',
+            category: 'gruppo',
+            badge: 'Servizio religioso',
+            definition: 'Erano gli aiutanti dei sacerdoti nel Tempio di Gerusalemme.',
+            svg: SVG_ART.leviti,
+          },
+          {
+            id: 'farisei',
+            term: 'Farisei',
+            category: 'gruppo',
+            badge: 'Maestri della Legge',
+            definition: 'Conoscevano molto bene la Bibbia e ne rispettavano scrupolosamente tutte le leggi.',
+            svg: SVG_ART.farisei,
+          },
+          {
+            id: 'sacerdoti',
+            term: 'Sacerdoti',
+            category: 'gruppo',
+            badge: 'Guide del Tempio',
+            definition: 'Guidavano le celebrazioni religiose nel Tempio. Il più importante di tutti era il Sommo Sacerdote.',
+            svg: SVG_ART.sacerdoti,
+          },
+        ],
+      },
+      preghiera: {
+        id: 'preghiera',
+        title: 'Luoghi di preghiera',
+        subtitle: 'Tempio e Sinagoga a confronto',
+        color: 'mare',
+        bgClass: 'bg-mare',
+        textClass: 'text-mareScuro',
+        borderClass: 'border-mare',
+        icon: '🏛️',
+        cards: [
+          {
+            id: 'tempio',
+            term: 'Il Tempio',
+            category: 'preghiera',
+            badge: 'Uno solo a Gerusalemme',
+            definition: "Ce n'era UNO SOLO a Gerusalemme. Era il luogo dove si celebravano le feste e si facevano sacrifici a Dio. Era guidato dal Sommo Sacerdote.",
+            svg: SVG_ART.tempio,
+          },
+          {
+            id: 'sinagoga',
+            term: 'La Sinagoga',
+            category: 'preghiera',
+            badge: 'Una in ogni città',
+            definition: "Ce n'era UNA IN OGNI CITTÀ. Era il luogo dove si pregava di sabato e si faceva scuola in settimana. Era guidata dal rabbino (= maestro).",
+            svg: SVG_ART.sinagoga,
+          },
+        ],
+      },
+    };
+
+    /* =========================================================================
+       5. CARTINA INTERATTIVA SVG DELLA PALESTINA
+       ========================================================================= */
+    const MAP_INFO = {
+      galilea: { name: 'GALILEA', desc: 'Regione al NORD. Qui si trova Nazareth, dove è cresciuto Gesù.' },
+      samaria: { name: 'SAMARIA', desc: 'Regione al CENTRO della Palestina, tra Galilea e Giudea.' },
+      giudea: { name: 'GIUDEA', desc: 'Regione al SUD. Qui si trovano Gerusalemme e Betlemme.' },
+      nazareth: { name: 'NAZARETH', desc: 'Città della Galilea dove Gesù è cresciuto.' },
+      gerusalemme: { name: 'GERUSALEMME', desc: 'Città della Giudea dove Gesù è morto e risorto, e dove sorgeva il Tempio.' },
+      betlemme: { name: 'BETLEMME', desc: 'Città della Giudea dove è nato Gesù.' },
+      mediterraneo: { name: 'MAR MEDITERRANEO', desc: 'Si trova a OVEST della Palestina.' },
+      tiberiade: { name: 'LAGO DI TIBERIADE', desc: 'Si trova a NORD-EST, vicino alla Galilea.' },
+      giordano: { name: 'FIUME GIORDANO', desc: 'Scorre a EST, collegando il Lago di Tiberiade al Mar Morto.' },
+      marmorto: { name: 'MAR MORTO', desc: 'Si trova a SUD-EST, in fondo al Fiume Giordano.' },
+    };
+
+    function renderInteractiveMapSVG(options = {}) {
+      const { interactive = true, showLabels = true, highlightId = null, onClickHandler = 'handleExploreMapClick' } = options;
+      const labelOpacity = showLabels ? '1' : '0';
+      const hasSelClass = highlightId ? 'has-selection' : '';
+
+      return `
+        <svg id="palestine-map-svg" viewBox="0 0 420 500" class="w-full h-full max-h-[520px] mx-auto drop-shadow-md rounded-2xl bg-[#EFE6D5] border-4 border-ocra/40 ${hasSelClass}">
+          <rect x="0" y="0" width="420" height="500" fill="#EFE6D5" />
+
+          <g data-map-id="mediterraneo" class="map-hotspot ${highlightId === 'mediterraneo' ? 'is-selected' : ''}" ${interactive ? `onclick="${onClickHandler}('mediterraneo')"` : ''}>
+            <path class="map-region" d="M4 4 L173 4 L168 25 Q155 85 145 145 Q130 210 112 280 Q92 350 72 425 L52 496 L4 496 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="3" stroke-linejoin="round" />
+            <path class="med-wave" d="M25 110 Q35 103 45 110 T65 110" stroke="#0369A1" stroke-width="3" fill="none" stroke-linecap="round" />
+            <path class="med-wave" d="M40 210 Q50 203 60 210 T80 210" stroke="#0369A1" stroke-width="3" fill="none" stroke-linecap="round" />
+            <path class="med-wave" d="M20 310 Q30 303 40 310 T60 310" stroke="#0369A1" stroke-width="3" fill="none" stroke-linecap="round" />
+            <path class="med-wave" d="M22 405 Q32 398 42 405 T62 405" stroke="#0369A1" stroke-width="3" fill="none" stroke-linecap="round" />
+            <g opacity="${labelOpacity}">
+              <rect x="10" y="140" width="104" height="44" rx="10" fill="#0284C7" />
+              <text x="62" y="159" text-anchor="middle" font-size="12" font-weight="900" fill="#FFF">MAR</text>
+              <text x="62" y="175" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">MEDITERRANEO</text>
+              <text x="62" y="198" text-anchor="middle" font-size="11" font-weight="900" fill="#0C4A6E">(A OVEST)</text>
+            </g>
+          </g>
+
+          <g data-map-id="galilea" class="map-hotspot ${highlightId === 'galilea' ? 'is-selected' : ''}" ${interactive ? `onclick="${onClickHandler}('galilea')"` : ''}>
+            <path class="map-region" d="M168 25 L276 25 L278 90 L268 135 L272 175 L195 175 L155 150 L145 145 Q155 85 168 25 Z" fill="#A7C957" stroke="#3A5A40" stroke-width="2.5" />
+            <g opacity="${labelOpacity}">
+              <text x="208" y="65" text-anchor="middle" font-size="18" font-weight="900" fill="#1E3A1E">GALILEA</text>
+              <text x="208" y="81" text-anchor="middle" font-size="11" font-weight="800" fill="#2D4F2D">(NORD)</text>
+            </g>
+          </g>
+
+          <g data-map-id="samaria" class="map-hotspot ${highlightId === 'samaria' ? 'is-selected' : ''}" ${interactive ? `onclick="${onClickHandler}('samaria')"` : ''}>
+            <path class="map-region" d="M145 145 L155 150 L195 175 L272 175 L272 300 L185 300 L112 280 Q130 210 145 145 Z" fill="#F4D58D" stroke="#9C6644" stroke-width="2.5" />
+            <g opacity="${labelOpacity}">
+              <text x="195" y="235" text-anchor="middle" font-size="18" font-weight="900" fill="#5C3A21">SAMARIA</text>
+              <text x="195" y="252" text-anchor="middle" font-size="11" font-weight="800" fill="#7F5539">(CENTRO)</text>
+            </g>
+          </g>
+
+          <g data-map-id="giudea" class="map-hotspot ${highlightId === 'giudea' ? 'is-selected' : ''}" ${interactive ? `onclick="${onClickHandler}('giudea')"` : ''}>
+            <path class="map-region" d="M112 280 L185 300 L272 300 L265 445 L72 425 Q92 350 112 280 Z" fill="#E6B89C" stroke="#9E3F1D" stroke-width="2.5" />
+            <g opacity="${labelOpacity}">
+              <text x="142" y="330" text-anchor="middle" font-size="18" font-weight="900" fill="#6B2710">GIUDEA</text>
+              <text x="142" y="346" text-anchor="middle" font-size="11" font-weight="800" fill="#8C381B">(SUD)</text>
+            </g>
+          </g>
+
+          <g data-map-id="tiberiade" class="map-hotspot ${highlightId === 'tiberiade' ? 'is-selected' : ''}" ${interactive ? `onclick="${onClickHandler}('tiberiade')"` : ''}>
+            <ellipse class="map-region" cx="275" cy="112" rx="16" ry="26" fill="#0284C7" stroke="#0C4A6E" stroke-width="2.5" />
+            <g opacity="${labelOpacity}">
+              <rect x="298" y="90" width="112" height="42" rx="9" fill="#0369A1" />
+              <text x="354" y="108" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">LAGO DI</text>
+              <text x="354" y="123" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">TIBERIADE</text>
+            </g>
+          </g>
+
+          <g data-map-id="giordano" class="map-hotspot ${highlightId === 'giordano' ? 'is-selected' : ''}" ${interactive ? `onclick="${onClickHandler}('giordano')"` : ''}>
+            <rect x="258" y="138" width="32" height="190" fill="transparent" />
+            <path class="map-region" d="M275 138 Q268 185 276 230 T273 328" stroke="#0284C7" stroke-width="8" fill="none" stroke-linecap="round" />
+            <g opacity="${labelOpacity}">
+              <rect x="296" y="212" width="114" height="42" rx="9" fill="#0284C7" />
+              <text x="353" y="230" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">FIUME</text>
+              <text x="353" y="245" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">GIORDANO</text>
+            </g>
+          </g>
+
+          <g data-map-id="marmorto" class="map-hotspot ${highlightId === 'marmorto' ? 'is-selected' : ''}" ${interactive ? `onclick="${onClickHandler}('marmorto')"` : ''}>
+            <rect class="map-region" x="255" y="328" width="34" height="115" rx="16" fill="#0369A1" stroke="#0C4A6E" stroke-width="2.5" />
+            <g opacity="${labelOpacity}">
+              <rect x="298" y="365" width="106" height="42" rx="9" fill="#0C4A6E" />
+              <text x="351" y="383" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">MAR</text>
+              <text x="351" y="398" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">MORTO</text>
+            </g>
+          </g>
+
+          <g data-map-id="nazareth" class="map-hotspot map-pin ${highlightId === 'nazareth' ? 'is-selected' : ''}" ${interactive ? `onclick="${onClickHandler}('nazareth')"` : ''}>
+            <circle class="selection-ring" cx="212" cy="132" r="28" fill="#FEF08A" fill-opacity="0.55" stroke="#FACC15" stroke-width="4" opacity="0" />
+            <circle class="map-region" cx="212" cy="132" r="22" fill="rgba(255,255,255,0.85)" stroke="#3A5A40" stroke-width="2.5" />
+            <rect x="203" y="122" width="18" height="14" fill="#FDE68A" stroke="#78350F" stroke-width="2" />
+            <polygon points="200,122 212,113 224,122" fill="#C85A32" />
+            <circle cx="212" cy="142" r="4.5" fill="#1E293B" />
+            <g opacity="${labelOpacity}">
+              <rect x="166" y="148" width="92" height="22" rx="7" fill="#1E293B" />
+              <text x="212" y="163" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">NAZARETH</text>
+            </g>
+          </g>
+
+          <g data-map-id="gerusalemme" class="map-hotspot map-pin ${highlightId === 'gerusalemme' ? 'is-selected' : ''}" ${interactive ? `onclick="${onClickHandler}('gerusalemme')"` : ''}>
+            <circle class="selection-ring" cx="215" cy="342" r="28" fill="#FEF08A" fill-opacity="0.55" stroke="#FACC15" stroke-width="4" opacity="0" />
+            <circle class="map-region" cx="215" cy="342" r="22" fill="rgba(255,255,255,0.9)" stroke="#9E3F1D" stroke-width="2.5" />
+            <rect x="213" y="325" width="4" height="22" fill="#78350F" />
+            <rect x="206" y="331" width="18" height="4" fill="#78350F" />
+            <circle cx="215" cy="353" r="4.5" fill="#1E293B" />
+            <g opacity="${labelOpacity}">
+              <rect x="148" y="359" width="114" height="22" rx="7" fill="#1E293B" />
+              <text x="205" y="374" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">GERUSALEMME</text>
+            </g>
+          </g>
+
+          <g data-map-id="betlemme" class="map-hotspot map-pin ${highlightId === 'betlemme' ? 'is-selected' : ''}" ${interactive ? `onclick="${onClickHandler}('betlemme')"` : ''}>
+            <circle class="selection-ring" cx="195" cy="396" r="28" fill="#FEF08A" fill-opacity="0.55" stroke="#FACC15" stroke-width="4" opacity="0" />
+            <circle class="map-region" cx="195" cy="396" r="22" fill="rgba(255,255,255,0.9)" stroke="#B87A1E" stroke-width="2.5" />
+            <polygon points="191,384 193,390 199,390 194,394 196,400 191,396 186,400 188,394 183,390 189,390" fill="#EAB308" stroke="#854D0E" stroke-width="1" />
+            <path d="M198 391 L209 387 L207 395 Z" fill="#FACC15" />
+            <circle cx="195" cy="407" r="4.5" fill="#1E293B" />
+            <g opacity="${labelOpacity}">
+              <rect x="146" y="413" width="98" height="22" rx="7" fill="#1E293B" />
+              <text x="195" y="428" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">BETLEMME</text>
+            </g>
+          </g>
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       6. STATO GLOBALE, SIMBOLI E SUGGERIMENTI NOMI SQUADRE
+       ========================================================================= */
+    const AVAILABLE_BADGES = ['⭐', '🌿', '⛵', '🏛️', '🕊️', '🔥', '🧭', '👑', '🛡️', '📜', '☀️', '🌊'];
+
+    const SUGGESTED_TEAM_NAMES = [
+      'Stelle di Betlemme',
+      'Ulivi di Nazareth',
+      'Pellegrini di Gerusalemme',
+      'Navigatori del Giordano',
+      'Custodi della Sinagoga',
+      'Amici di Cafarnao',
+      'Pastori della Samaria',
+      'Messaggeri di Pace',
+      'Cercatori di Galilea',
+      'Vele di Tiberiade',
+      'Guardiani del Sentiero',
+      'Archi di Pietra',
+    ];
+
+    const DEFAULT_TEAMS = [
+      { name: 'Esploratori della Galilea', color: 'bg-ulivo', border: 'border-ulivoScuro', badge: '🌿' },
+      { name: 'Pescatori di Tiberiade', color: 'bg-mare', border: 'border-mareScuro', badge: '⛵' },
+      { name: 'Viaggiatori di Giudea', color: 'bg-terracotta', border: 'border-terracottaScuro', badge: '🧭' },
+      { name: 'Costruttori del Tempio', color: 'bg-ocra', border: 'border-ocraScuro', badge: '🏛️' },
+    ];
+
+    function createInitialTeams() {
+      return DEFAULT_TEAMS.map((t) => ({ ...t }));
+    }
+
+    let state = {
+      screen: 'home',
+      reviewTopic: 'all',
+      reviewCards: [],
+      reviewIndex: 0,
+      reviewShowDef: true,
+      reviewSubTab: 'cards',
+      selectedMapId: 'galilea',
+      quizTopic: 'all',
+      quizMode: 'single',
+      timedMode: false,
+      timeLimit: 15,
+      timeRemaining: 15,
+      numTeams: 2,
+      questionsPerTeam: 10,
+      teams: createInitialTeams(),
+      editingBadgeTeamIndex: null,
+      nameSuggestionCursor: 0,
+      currentTeamIndex: 0,
+      questions: [],
+      currentQIndex: 0,
+      answered: false,
+      lastAnswerCorrect: false,
+      timedOut: false,
+      singleScore: 0,
+      streak: 0,
+    };
+
+    let quizTimerInterval = null;
+
+    function clearQuizTimer() {
+      if (quizTimerInterval) {
+        clearInterval(quizTimerInterval);
+        quizTimerInterval = null;
+      }
+    }
+
+    /* =========================================================================
+       7. GENERATORE DINAMICO DI DOMANDE
+       ========================================================================= */
+    function getAllCards() {
+      return [
+        ...TOPICS.luoghi.cards.map((c) => ({ ...c, topicId: 'luoghi' })),
+        ...TOPICS.gruppi.cards.map((c) => ({ ...c, topicId: 'gruppi' })),
+        ...TOPICS.preghiera.cards.map((c) => ({ ...c, topicId: 'preghiera' })),
+      ];
+    }
+
+    function buildQuestionPool(topicFilter) {
+      const allCards = getAllCards();
+      const sourceCards = topicFilter === 'all'
+        ? allCards
+        : allCards.filter((c) => c.topicId === topicFilter);
+
+      const pool = [];
+      const waterIds = ['mediterraneo', 'tiberiade', 'giordano', 'marmorto'];
+      const riverPool = ['Fiume Giordano', 'Fiume Nilo', 'Fiume Tigri', 'Fiume Eufrate'];
+      const lakePool = ['Lago di Tiberiade', 'Mar Morto', 'Lago di Garda', 'Lago Maggiore'];
+      const seaPool = ['Mar Mediterraneo', 'Mar Morto', 'Mar Rosso', 'Mar Egeo'];
+      const waterBodyPool = [
+        'Mar Mediterraneo',
+        'Lago di Tiberiade',
+        'Fiume Giordano',
+        'Mar Morto',
+        'Fiume Nilo',
+        'Mar Rosso',
+        'Lago di Garda',
+      ];
+      const cityPool = ['Betlemme', 'Nazareth', 'Gerusalemme', 'Cafarnao'];
+      const regionPool = ['Galilea', 'Samaria', 'Giudea', 'Decapoli'];
+      const prayerPool = ['Il Tempio', 'La Sinagoga', 'La Chiesa', 'La Moschea', 'Il Santuario'];
+      const groupPool = [
+        'Governatore romano',
+        'Pubblicani',
+        'Sadducei',
+        'Zeloti',
+        'Leviti',
+        'Farisei',
+        'Sacerdoti',
+      ];
+
+      sourceCards.forEach((card) => {
+        let distractors = [];
+        if (waterIds.includes(card.id)) {
+          let specificWaterPool = waterBodyPool;
+          if (card.category === 'fiume') {
+            specificWaterPool = riverPool;
+          } else if (card.category === 'lago') {
+            specificWaterPool = lakePool;
+          } else if (card.category === 'mare') {
+            specificWaterPool = seaPool;
+          }
+          const sameKindDistractors = specificWaterPool.filter((name) => name !== card.term);
+          const fallbackWaterDistractors = waterBodyPool.filter(
+            (name) => name !== card.term && !sameKindDistractors.includes(name)
+          );
+          distractors = shuffleArray([
+            ...shuffleArray(sameKindDistractors),
+            ...shuffleArray(fallbackWaterDistractors),
+          ]).slice(0, 3);
+        } else if (card.category === 'citta') {
+          distractors = shuffleArray(cityPool.filter((name) => name !== card.term)).slice(0, 3);
+        } else if (card.category === 'regione') {
+          distractors = shuffleArray(regionPool.filter((name) => name !== card.term)).slice(0, 3);
+        } else if (card.category === 'preghiera') {
+          distractors = shuffleArray(prayerPool.filter((name) => name !== card.term)).slice(0, 3);
+        } else if (card.category === 'gruppo') {
+          distractors = shuffleArray(groupPool.filter((name) => name !== card.term)).slice(0, 3);
+        } else {
+          const sameTopicOthers = sourceCards.filter((c) => c.id !== card.id && c.category === card.category);
+          const fallbackOthers = sourceCards.filter((c) => c.id !== card.id);
+          const candidatePool = sameTopicOthers.length >= 3 ? sameTopicOthers : fallbackOthers;
+          distractors = shuffleArray(candidatePool).slice(0, 3).map((c) => c.term);
+        }
+
+        const isWaterQuiz = Boolean(card.quizSvg);
+        const imgQuestionText = isWaterQuiz
+          ? card.quizPrompt
+          : (card.topicId === 'preghiera'
+              ? 'Osserva il disegno: quale luogo di preghiera è raffigurato?'
+              : (card.topicId === 'gruppi'
+                  ? 'Osserva il disegno: quale gruppo politico o religioso rappresenta?'
+                  : "Osserva l'illustrazione: di quale luogo della Palestina si tratta?"));
+
+        pool.push({
+          type: 'mc_image',
+          topicId: card.topicId,
+          prompt: imgQuestionText,
+          svg: isWaterQuiz ? card.quizSvg : card.svg,
+          options: shuffleArray([card.term, ...distractors]),
+          correctAnswer: card.term,
+          explanation: `${card.term}: ${card.definition}`,
+        });
+
+        pool.push({
+          type: 'mc_def',
+          topicId: card.topicId,
+          prompt: "Indovina chi o cos'è in base a questa descrizione:",
+          quote: card.definition,
+          options: shuffleArray([card.term, ...distractors]),
+          correctAnswer: card.term,
+          explanation: `${card.term}: ${card.definition}`,
+        });
+      });
+
+      const tfBank = [
+        {
+          topicId: 'luoghi',
+          q: 'La Galilea si trova al NORD della Palestina.',
+          ans: 'VERO',
+          exp: 'Esatto! La Galilea è la regione a NORD, dove Gesù è cresciuto.',
+        },
+        {
+          topicId: 'luoghi',
+          q: 'Gesù è nato nella città di Nazareth.',
+          ans: 'FALSO',
+          exp: 'Falso! Gesù è nato a BETLEMME (in Giudea), mentre è cresciuto a Nazareth.',
+        },
+        {
+          topicId: 'luoghi',
+          q: 'Il Mar Mediterraneo bagna la Palestina a OVEST.',
+          ans: 'VERO',
+          exp: 'Vero! Il Mar Mediterraneo si trova proprio a OVEST.',
+        },
+        {
+          topicId: 'luoghi',
+          q: 'Il Fiume Giordano collega il Lago di Tiberiade al Mar Morto.',
+          ans: 'VERO',
+          exp: 'Vero! Il Giordano scorre a EST collegando il Lago di Tiberiade al Mar Morto.',
+        },
+        {
+          topicId: 'luoghi',
+          q: 'Gerusalemme si trova nella regione della Galilea.',
+          ans: 'FALSO',
+          exp: 'Falso! Gerusalemme si trova in GIUDEA (al sud).',
+        },
+        {
+          topicId: 'luoghi',
+          q: 'La Samaria si trova al CENTRO della Palestina, tra Galilea e Giudea.',
+          ans: 'VERO',
+          exp: 'Vero! La Samaria è la regione centrale, tra la Galilea a nord e la Giudea a sud.',
+        },
+        {
+          topicId: 'luoghi',
+          q: 'Betlemme si trova in Giudea, al sud della Palestina.',
+          ans: 'VERO',
+          exp: 'Vero! Betlemme è una città della Giudea, a sud.',
+        },
+        {
+          topicId: 'luoghi',
+          q: 'Il Mar Morto si trova a OVEST della Palestina.',
+          ans: 'FALSO',
+          exp: "Falso! Il Mar Morto si trova a SUD-EST, mentre a ovest c'è il Mar Mediterraneo.",
+        },
+        {
+          topicId: 'gruppi',
+          q: 'I Pubblicani erano molto amati dalla gente perché regalavano denaro.',
+          ans: 'FALSO',
+          exp: 'Falso! Riscuotevano le tasse per i Romani ed erano odiati perché chiedevano più soldi per sé.',
+        },
+        {
+          topicId: 'gruppi',
+          q: 'Gli Zeloti cercavano di cacciare i Romani con rivolte armate.',
+          ans: 'VERO',
+          exp: 'Vero! Gli Zeloti erano ribelli che volevano cacciare i Romani con la forza.',
+        },
+        {
+          topicId: 'gruppi',
+          q: 'I Sadducei erano persone ricche che collaboravano con i Romani.',
+          ans: 'VERO',
+          exp: 'Vero! Erano ricchi e potenti e collaboravano con il potere romano.',
+        },
+        {
+          topicId: 'gruppi',
+          q: 'I Farisei conoscevano molto bene la Bibbia e ne rispettavano le leggi.',
+          ans: 'VERO',
+          exp: 'Vero! I Farisei seguivano con grande attenzione tutte le leggi della Bibbia.',
+        },
+        {
+          topicId: 'gruppi',
+          q: "I Leviti erano i soldati dell'imperatore romano.",
+          ans: 'FALSO',
+          exp: 'Falso! I Leviti erano gli aiutanti dei sacerdoti nel Tempio di Gerusalemme.',
+        },
+        {
+          topicId: 'gruppi',
+          q: 'Al tempo di Gesù il governatore romano era Ponzio Pilato.',
+          ans: 'VERO',
+          exp: "Vero! Il governatore romano rappresentava l'imperatore e al tempo di Gesù era Ponzio Pilato.",
+        },
+        {
+          topicId: 'gruppi',
+          q: 'Il sacerdote più importante nel Tempio era il Sommo Sacerdote.',
+          ans: 'VERO',
+          exp: 'Vero! I sacerdoti guidavano le celebrazioni nel Tempio e il più importante era il Sommo Sacerdote.',
+        },
+        {
+          topicId: 'preghiera',
+          q: "C'era un solo Tempio e si trovava a Gerusalemme.",
+          ans: 'VERO',
+          exp: 'Vero! Il Tempio era UNO SOLO ed era a Gerusalemme.',
+        },
+        {
+          topicId: 'preghiera',
+          q: 'La Sinagoga era guidata dal Sommo Sacerdote.',
+          ans: 'FALSO',
+          exp: 'Falso! La Sinagoga era guidata dal RABBINO (= maestro), mentre il Sommo Sacerdote era nel Tempio.',
+        },
+        {
+          topicId: 'preghiera',
+          q: 'Nella Sinagoga si pregava di sabato e si faceva scuola in settimana.',
+          ans: 'VERO',
+          exp: "Vero! In ogni città c'era una Sinagoga per pregare di sabato e fare scuola durante la settimana.",
+        },
+        {
+          topicId: 'preghiera',
+          q: 'Nel Tempio si celebravano le feste e si facevano sacrifici a Dio.',
+          ans: 'VERO',
+          exp: 'Vero! Nel Tempio di Gerusalemme si celebravano le feste e si offrivano sacrifici a Dio.',
+        },
+        {
+          topicId: 'preghiera',
+          q: "C'era una Sinagoga in ogni città.",
+          ans: 'VERO',
+          exp: "Vero! A differenza del Tempio (unico a Gerusalemme), c'era una Sinagoga in ogni città.",
+        },
+        {
+          topicId: 'preghiera',
+          q: 'Il rabbino era il maestro che guidava la Sinagoga.',
+          ans: 'VERO',
+          exp: 'Vero! Nella Sinagoga insegnava e guidava la preghiera il rabbino, cioè il maestro.',
+        },
+        {
+          topicId: 'preghiera',
+          q: 'Nel Tempio si faceva scuola in settimana, mentre i sacrifici si facevano in Sinagoga.',
+          ans: 'FALSO',
+          exp: 'Falso! È il contrario: nel Tempio si facevano sacrifici e feste, nella Sinagoga si pregava di sabato e si faceva scuola.',
+        },
+      ];
+
+      tfBank
+        .filter((item) => topicFilter === 'all' || item.topicId === topicFilter)
+        .forEach((item) => {
+          pool.push({
+            type: 'true_false',
+            topicId: item.topicId,
+            prompt: 'Vero o Falso?',
+            quote: item.q,
+            options: ['VERO', 'FALSO'],
+            correctAnswer: item.ans,
+            explanation: item.exp,
+          });
+        });
+
+      const extraFactQuestions = [
+        {
+          topicId: 'luoghi',
+          prompt: 'Quali città si trovano nella regione della GIUDEA (al sud)?',
+          options: shuffleArray([
+            'Gerusalemme e Betlemme',
+            'Solo Nazareth',
+            'Il Mar Mediterraneo e il Lago di Tiberiade',
+            'Nessuna città, solo il deserto',
+          ]),
+          correctAnswer: 'Gerusalemme e Betlemme',
+          explanation: 'In Giudea (al sud) si trovano sia Gerusalemme sia Betlemme.',
+        },
+        {
+          topicId: 'luoghi',
+          prompt: 'Quale luogo si trova a OVEST della Palestina?',
+          options: shuffleArray([
+            'Mar Mediterraneo',
+            'Lago di Tiberiade',
+            'Fiume Giordano',
+            'Mar Morto',
+          ]),
+          correctAnswer: 'Mar Mediterraneo',
+          explanation: 'A ovest della Palestina si trova il grande Mar Mediterraneo.',
+        },
+        {
+          topicId: 'luoghi',
+          prompt: 'Quale di questi è un FIUME (un corso d’acqua che scorre)?',
+          options: shuffleArray([
+            'Fiume Giordano',
+            'Fiume Nilo',
+            'Fiume Tigri',
+            'Fiume Eufrate',
+          ]),
+          correctAnswer: 'Fiume Giordano',
+          explanation: 'Il Fiume Giordano è un fiume che scorre a est, collegando il Lago di Tiberiade al Mar Morto.',
+        },
+        {
+          topicId: 'luoghi',
+          prompt: "Quale di questi è un LAGO d'acqua dolce?",
+          options: shuffleArray([
+            'Lago di Tiberiade',
+            'Lago di Garda',
+            'Lago Maggiore',
+            'Lago di Como',
+          ]),
+          correctAnswer: 'Lago di Tiberiade',
+          explanation: "Il Lago di Tiberiade è il lago d'acqua dolce a nord-est della Palestina.",
+        },
+        {
+          topicId: 'gruppi',
+          prompt: 'Quale gruppo voleva cacciare i Romani usando rivolte armate?',
+          options: shuffleArray(['Zeloti', 'Sadducei', 'Pubblicani', 'Leviti']),
+          correctAnswer: 'Zeloti',
+          explanation: 'Gli Zeloti erano ribelli che cercavano di cacciare i Romani con rivolte armate.',
+        },
+        {
+          topicId: 'gruppi',
+          prompt: 'Quale gruppo era composto da persone ricche che collaboravano con i Romani?',
+          options: shuffleArray(['Sadducei', 'Zeloti', 'Leviti', 'Farisei']),
+          correctAnswer: 'Sadducei',
+          explanation: 'I Sadducei erano ricchi e potenti e collaboravano con i Romani.',
+        },
+        {
+          topicId: 'gruppi',
+          prompt: 'Chi riscuoteva le tasse per conto dei Romani ed era spesso malvisto dalla gente?',
+          options: shuffleArray(['Pubblicani', 'Farisei', 'Leviti', 'Zeloti']),
+          correctAnswer: 'Pubblicani',
+          explanation: 'I Pubblicani riscuotevano le tasse per conto dei Romani ed erano odiati perché chiedevano più denaro per sé.',
+        },
+        {
+          topicId: 'gruppi',
+          prompt: 'Chi conosceva molto bene la Bibbia e ne rispettava scrupolosamente tutte le leggi?',
+          options: shuffleArray(['Farisei', 'Sadducei', 'Pubblicani', 'Zeloti']),
+          correctAnswer: 'Farisei',
+          explanation: 'I Farisei conoscevano molto bene la Bibbia e ne rispettavano scrupolosamente tutte le leggi.',
+        },
+        {
+          topicId: 'preghiera',
+          prompt: 'Quale affermazione riguarda il TEMPIO di Gerusalemme?',
+          options: shuffleArray([
+            'Era uno solo a Gerusalemme e si facevano sacrifici a Dio',
+            "Ce n'era una in ogni città e si faceva scuola",
+            'Era guidato dal rabbino (= maestro)',
+            'Era dove i pubblicani riscuotevano le tasse',
+          ]),
+          correctAnswer: 'Era uno solo a Gerusalemme e si facevano sacrifici a Dio',
+          explanation: 'Il Tempio era uno solo a Gerusalemme, luogo di feste e sacrifici a Dio.',
+        },
+        {
+          topicId: 'preghiera',
+          prompt: 'Quale affermazione riguarda la SINAGOGA?',
+          options: shuffleArray([
+            "Ce n'era una in ogni città, si pregava di sabato e si faceva scuola",
+            'Era uno solo e si trovava solo a Betlemme',
+            'Era guidata dal governatore romano',
+            'Era il luogo dove i soldati romani si allenavano',
+          ]),
+          correctAnswer: "Ce n'era una in ogni città, si pregava di sabato e si faceva scuola",
+          explanation: "In ogni città c'era una Sinagoga dove si pregava di sabato e si faceva scuola in settimana.",
+        },
+        {
+          topicId: 'preghiera',
+          prompt: 'Chi guidava la Sinagoga al tempo di Gesù?',
+          options: shuffleArray([
+            'Il rabbino (= maestro)',
+            'Il governatore romano',
+            'I pubblicani',
+            'Gli zeloti',
+          ]),
+          correctAnswer: 'Il rabbino (= maestro)',
+          explanation: 'La Sinagoga era guidata dal rabbino, cioè il maestro.',
+        },
+        {
+          topicId: 'preghiera',
+          prompt: 'Chi guidava il Tempio di Gerusalemme?',
+          options: shuffleArray([
+            'I sacerdoti, e il più importante era il Sommo Sacerdote',
+            'I pubblicani',
+            'Gli zeloti',
+            'I maestri della sinagoga di Nazareth',
+          ]),
+          correctAnswer: 'I sacerdoti, e il più importante era il Sommo Sacerdote',
+          explanation: 'Nel Tempio guidavano le celebrazioni i sacerdoti, con a capo il Sommo Sacerdote.',
+        },
+      ];
+
+      extraFactQuestions
+        .filter((q) => topicFilter === 'all' || q.topicId === topicFilter)
+        .forEach((q) => {
+          pool.push({
+            type: 'mc_fact',
+            ...q,
+          });
+        });
+
+      const perTeamTarget = Math.max(2, Math.min(25, parseInt(state.questionsPerTeam, 10) || 10));
+      const totalNeeded = state.quizMode === 'teams'
+        ? state.numTeams * perTeamTarget
+        : perTeamTarget;
+
+      if (pool.length === 0) {
+        return buildQuestionPool('all');
+      }
+
+      let finalQuestions = [];
+      while (finalQuestions.length < totalNeeded) {
+        finalQuestions = finalQuestions.concat(shuffleArray(pool));
+      }
+      return finalQuestions.slice(0, totalNeeded);
+    }
+
+    /* =========================================================================
+       8. RENDERING SCHERMATE PRINCIPALI
+       ========================================================================= */
+    function render() {
+      try {
+        const container = document.getElementById('app-container');
+        const btnHome = document.getElementById('btn-nav-home');
+        if (!container) return;
+
+        if (btnHome) {
+          if (state.screen === 'home') {
+            btnHome.classList.add('hidden');
+          } else {
+            btnHome.classList.remove('hidden');
+          }
+        }
+
+        let screenHtml = '';
+        switch (state.screen) {
+          case 'home':
+            screenHtml = renderHomeScreen();
+            break;
+          case 'review':
+            screenHtml = renderReviewScreen();
+            break;
+          case 'quiz_setup':
+            screenHtml = renderQuizSetupScreen();
+            break;
+          case 'quiz':
+            screenHtml = renderQuizScreen();
+            break;
+          case 'results':
+            screenHtml = renderResultsScreen();
+            break;
+          default:
+            screenHtml = renderHomeScreen();
+        }
+
+        container.innerHTML = `<div id="status-banner" class="hidden mb-2 rounded-2xl px-4 py-2 text-xs sm:text-sm font-extrabold border-2"></div>${screenHtml}`;
+      } catch (err) {
+        console.error('Errore durante il rendering della schermata:', err);
+        showNotice('Si è verificato un problema visivo. Torno al menu principale.', 'warn');
+      }
+    }
+
+    function goHome() {
+      playSound('click');
+      clearQuizTimer();
+      stopConfetti();
+      state.editingBadgeTeamIndex = null;
+      state.screen = 'home';
+      render();
+    }
+
+    function renderHomeScreen() {
+      return `
+        <div class="animate-pop flex flex-col gap-3 py-1">
+          <div class="bg-white rounded-3xl p-3.5 sm:p-4 border-2 border-sabbia shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="text-center md:text-left">
+              <span class="inline-block px-3 py-0.5 rounded-full bg-ocra/20 text-ocraScuro font-extrabold text-xs uppercase tracking-wider mb-1">
+                Benvenuti in classe • Storia delle Religioni
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-bold text-inchiostro leading-tight">
+                Scopriamo <span class="text-terracotta">la Palestina</span> al tempo di Gesù
+              </h2>
+              <p class="text-sm sm:text-base font-bold text-inchiostro/75 mt-0.5">
+                Esplora le schede illustrate, tocca la cartina interattiva o sfida le squadre sulla Digital Board!
+              </p>
+            </div>
+            <div class="text-4xl sm:text-5xl animate-bounce-soft shrink-0">
+              🕊️
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-stretch">
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border-4 border-ulivo/40 shadow-md flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-3 py-0.5 rounded-full bg-ulivo/15 text-ulivoScuro font-extrabold text-xs uppercase">
+                    Passo 1 • Studio e Cartina
+                  </span>
+                  <span class="text-3xl">📖</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-bold text-inchiostro mb-1">Ripasso Illustrato</h3>
+                <p class="text-sm sm:text-base font-bold text-inchiostro/75 mb-3">
+                  Scegli un argomento per sfogliare le schede con disegni e definizioni oppure esplorare la cartina della Palestina.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button type="button" onclick="openReview('all', 'cards')" class="btn-lim p-2.5 rounded-2xl bg-sabbia/70 hover:bg-sabbia border-2 border-ocra/40 text-left flex items-center gap-2.5">
+                    <span class="text-2xl">✨</span>
+                    <div>
+                      <span class="block font-extrabold text-sm text-inchiostro">Tutto il programma</span>
+                      <span class="block text-xs font-bold text-inchiostro/70">19 schede complete</span>
+                    </div>
+                  </button>
+                  <button type="button" onclick="openReview('luoghi', 'map')" class="btn-lim p-2.5 rounded-2xl bg-ulivo/15 hover:bg-ulivo/25 border-2 border-ulivo/40 text-left flex items-center gap-2.5">
+                    <span class="text-2xl">🗺️</span>
+                    <div>
+                      <span class="block font-extrabold text-sm text-ulivoScuro">Cartina e Luoghi</span>
+                      <span class="block text-xs font-bold text-inchiostro/70">Regioni, città e acque</span>
+                    </div>
+                  </button>
+                  <button type="button" onclick="openReview('gruppi', 'cards')" class="btn-lim p-2.5 rounded-2xl bg-terracotta/10 hover:bg-terracotta/20 border-2 border-terracotta/40 text-left flex items-center gap-2.5">
+                    <span class="text-2xl">👥</span>
+                    <div>
+                      <span class="block font-extrabold text-sm text-terracottaScuro">Gruppi politici e religiosi</span>
+                      <span class="block text-xs font-bold text-inchiostro/70">Romani, farisei, zeloti...</span>
+                    </div>
+                  </button>
+                  <button type="button" onclick="openReview('preghiera', 'cards')" class="btn-lim p-2.5 rounded-2xl bg-mare/10 hover:bg-mare/20 border-2 border-mare/40 text-left flex items-center gap-2.5">
+                    <span class="text-2xl">🏛️</span>
+                    <div>
+                      <span class="block font-extrabold text-sm text-mareScuro">Luoghi di preghiera</span>
+                      <span class="block text-xs font-bold text-inchiostro/70">Tempio e Sinagoga</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+              <button type="button" onclick="openReview('all', 'cards')" class="btn-lim w-full py-2.5 px-4 rounded-2xl bg-ulivo hover:bg-ulivoScuro text-white font-display font-bold text-base sm:text-lg shadow-[0_4px_0_#3A5A40]">
+                Inizia il Ripasso →
+              </button>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border-4 border-terracotta/40 shadow-md flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-3 py-0.5 rounded-full bg-terracotta/15 text-terracottaScuro font-extrabold text-xs uppercase">
+                    Passo 2 • Gioco in Classe
+                  </span>
+                  <span class="text-3xl">🏆</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-bold text-inchiostro mb-1">Quiz &amp; Sfida a Squadre</h3>
+                <p class="text-sm sm:text-base font-bold text-inchiostro/75 mb-3">
+                  Metti alla prova la classe con domande illustrate, definizioni e vero/falso! Scegli quante domande fare per squadra, simboli e nomi.
+                </p>
+                <div class="bg-crema rounded-2xl p-3 border-2 border-sabbia space-y-1.5 mb-2">
+                  <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-inchiostro">
+                    <span>🎯</span>
+                    <span>Sfida a turni tra 2, 3 o 4 squadre con simboli e nomi personalizzabili</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-inchiostro">
+                    <span>🔢</span>
+                    <span>Numero di domande per squadra decidibile liberamente (es. 5, 8, 10, 12...)</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-inchiostro">
+                    <span>⏱️</span>
+                    <span>Modalità classica oppure sfida a tempo con timer</span>
+                  </div>
+                </div>
+              </div>
+              <button type="button" onclick="openQuizSetup()" class="btn-lim w-full py-2.5 px-4 rounded-2xl bg-terracotta hover:bg-terracottaScuro text-white font-display font-bold text-base sm:text-lg shadow-[0_4px_0_#9E3F1D]">
+                Prepara il Quiz →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       9. MODALITÀ RIPASSO ILLUSTRATO + CARTINA ESPLORABILE
+       ========================================================================= */
+    function openReview(topicKey = 'all', subTab = 'cards') {
+      playSound('click');
+      state.screen = 'review';
+      state.reviewTopic = topicKey;
+      state.reviewSubTab = subTab;
+      state.reviewIndex = 0;
+      state.reviewCards = topicKey === 'all'
+        ? getAllCards()
+        : TOPICS[topicKey].cards.map((c) => ({ ...c, topicId: topicKey }));
+      render();
+    }
+
+    function setReviewTopic(topicKey) {
+      playSound('click');
+      state.reviewTopic = topicKey;
+      state.reviewIndex = 0;
+      state.reviewCards = topicKey === 'all'
+        ? getAllCards()
+        : TOPICS[topicKey].cards.map((c) => ({ ...c, topicId: topicKey }));
+      render();
+    }
+
+    function setReviewSubTab(tab) {
+      playSound('click');
+      state.reviewSubTab = tab;
+      render();
+    }
+
+    function nextReviewCard() {
+      playSound('flip');
+      state.reviewIndex = (state.reviewIndex + 1) % state.reviewCards.length;
+      render();
+    }
+
+    function prevReviewCard() {
+      playSound('flip');
+      state.reviewIndex = (state.reviewIndex - 1 + state.reviewCards.length) % state.reviewCards.length;
+      render();
+    }
+
+    function selectReviewCardIndex(idx) {
+      playSound('click');
+      state.reviewIndex = idx;
+      render();
+    }
+
+    function toggleReviewDef() {
+      playSound('flip');
+      state.reviewShowDef = !state.reviewShowDef;
+      render();
+    }
+
+    function updateExploreMapSelectionDOM(id) {
+      const info = MAP_INFO[id] || MAP_INFO.galilea;
+      const svgEl = document.getElementById('palestine-map-svg');
+      if (svgEl) {
+        svgEl.classList.toggle('has-selection', Boolean(id));
+        svgEl.querySelectorAll('.map-hotspot').forEach((hotspot) => {
+          const hotspotId = hotspot.getAttribute('data-map-id');
+          hotspot.classList.toggle('is-selected', hotspotId === id);
+        });
+      }
+      const titleEl = document.getElementById('explore-map-title');
+      if (titleEl) {
+        titleEl.textContent = info.name;
+      }
+      const descEl = document.getElementById('explore-map-desc');
+      if (descEl) {
+        descEl.textContent = info.desc;
+      }
+      document.querySelectorAll('[data-explore-map-btn]').forEach((btn) => {
+        const isActive = btn.getAttribute('data-explore-map-btn') === id;
+        btn.classList.toggle('bg-mare', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('border-mareScuro', isActive);
+        btn.classList.toggle('bg-crema', !isActive);
+        btn.classList.toggle('hover:bg-sabbia', !isActive);
+        btn.classList.toggle('text-inchiostro', !isActive);
+        btn.classList.toggle('border-sabbia', !isActive);
+      });
+    }
+
+    function handleExploreMapClick(id) {
+      playSound('click');
+      state.selectedMapId = id;
+      if (state.screen === 'review' && state.reviewSubTab === 'map' && document.getElementById('palestine-map-svg')) {
+        updateExploreMapSelectionDOM(id);
+        return;
+      }
+      render();
+    }
+
+    function renderReviewScreen() {
+      const card = state.reviewCards[state.reviewIndex] || getAllCards()[0];
+      const topicMeta = TOPICS[card.topicId] || TOPICS.luoghi;
+      const filterBtns = [
+        { key: 'all', label: 'Tutti (19)', icon: '✨' },
+        { key: 'luoghi', label: 'Luoghi (10)', icon: '🗺️' },
+        { key: 'gruppi', label: 'Gruppi (7)', icon: '👥' },
+        { key: 'preghiera', label: 'Preghiera (2)', icon: '🏛️' },
+      ];
+
+      return `
+        <div class="animate-pop flex flex-col gap-2.5">
+          <div class="bg-white rounded-2xl p-2.5 border-2 border-sabbia shadow-sm flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${filterBtns.map((b) => {
+                const active = state.reviewTopic === b.key;
+                return `
+                  <button type="button" onclick="setReviewTopic('${b.key}')" class="btn-lim px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1.5 border-2 ${
+                    active
+                      ? 'bg-ocra text-white border-ocraScuro shadow-sm'
+                      : 'bg-crema hover:bg-sabbia text-inchiostro border-sabbia'
+                  }">
+                    <span>${b.icon}</span>
+                    <span>${b.label}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="flex items-center gap-1.5 bg-sabbia/60 p-1 rounded-xl">
+              <button type="button" onclick="setReviewSubTab('cards')" class="btn-lim px-3 py-1 rounded-lg font-extrabold text-xs sm:text-sm ${
+                state.reviewSubTab === 'cards' ? 'bg-white text-inchiostro shadow-sm' : 'text-inchiostro/70'
+              }">
+                Schede
+              </button>
+              <button type="button" onclick="setReviewSubTab('map')" class="btn-lim px-3 py-1 rounded-lg font-extrabold text-xs sm:text-sm ${
+                state.reviewSubTab === 'map' ? 'bg-mare text-white shadow-sm' : 'text-inchiostro/70'
+              }">
+                Cartina Interattiva
+              </button>
+            </div>
+          </div>
+
+          ${state.reviewSubTab === 'map'
+            ? renderExploreMapPanel()
+            : renderFlashcardPanel(card, topicMeta)}
+        </div>
+      `;
+    }
+
+    function renderFlashcardPanel(card, topicMeta) {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+          <div class="lg:col-span-3 bg-white rounded-3xl p-3 border-2 border-sabbia shadow-sm flex flex-col">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-inchiostro/60 mb-1.5 px-1">
+              Scheda ${state.reviewIndex + 1} di ${state.reviewCards.length}
+            </div>
+            <div class="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-y-auto lg:max-h-[400px] pr-1 pb-1">
+              ${state.reviewCards.map((c, idx) => {
+                const isCurrent = idx === state.reviewIndex;
+                return `
+                  <button type="button" onclick="selectReviewCardIndex(${idx})" class="btn-lim shrink-0 lg:shrink text-left px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm border-2 flex items-center justify-between gap-2 ${
+                    isCurrent
+                      ? 'bg-ocra/20 border-ocra text-inchiostro'
+                      : 'bg-crema/70 hover:bg-sabbia/60 border-transparent text-inchiostro/80'
+                  }">
+                    <span class="truncate">${c.term}</span>
+                    ${isCurrent ? '<span>▶</span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="lg:col-span-9 bg-white rounded-3xl p-4 sm:p-5 border-4 ${topicMeta.borderClass}/40 shadow-md flex flex-col justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-0.5 rounded-full ${topicMeta.bgClass} text-white font-extrabold text-xs">
+                  ${topicMeta.title}
+                </span>
+                <span class="px-3 py-0.5 rounded-full bg-sabbia text-inchiostro font-extrabold text-xs">
+                  ${card.badge}
+                </span>
+              </div>
+              <button type="button" onclick="toggleReviewDef()" class="btn-lim px-3 py-1 rounded-xl bg-crema hover:bg-sabbia border-2 border-ocra/30 font-extrabold text-xs text-inchiostro">
+                ${state.reviewShowDef ? '🙈 Nascondi spiegazione' : '👁️ Mostra spiegazione'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center my-auto">
+              <div class="md:col-span-5 aspect-[4/3] lim-card-art max-h-[230px] w-full mx-auto rounded-2xl overflow-hidden border-2 border-sabbia shadow-inner bg-crema">
+                ${card.svg}
+              </div>
+              <div class="md:col-span-7 flex flex-col justify-center gap-2.5">
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-inchiostro leading-tight">
+                  ${card.term}
+                </h2>
+                ${state.reviewShowDef
+                  ? `
+                    <div class="bg-crema rounded-2xl p-3.5 sm:p-4 border-2 border-sabbia animate-pop">
+                      <p class="text-base sm:text-lg lg:text-xl font-extrabold text-inchiostro leading-relaxed">
+                        ${card.definition}
+                      </p>
+                    </div>
+                  `
+                  : `
+                    <div onclick="toggleReviewDef()" class="cursor-pointer bg-sabbia/50 hover:bg-sabbia rounded-2xl p-5 border-2 border-dashed border-ocra text-center">
+                      <p class="font-extrabold text-base text-inchiostro/80">Tocca qui per leggere la spiegazione!</p>
+                    </div>
+                  `}
+                ${card.mapTarget
+                  ? `
+                    <div>
+                      <button type="button" onclick="state.selectedMapId='${card.mapTarget}'; setReviewSubTab('map');" class="btn-lim px-3.5 py-1.5 rounded-xl bg-mare/15 hover:bg-mare/25 text-mareScuro font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 border border-mare/30">
+                        <span>🗺️</span>
+                        <span>Guarda ${card.term} sulla cartina</span>
+                      </button>
+                    </div>
+                  `
+                  : ''}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 pt-2 border-t-2 border-sabbia">
+              <button type="button" onclick="prevReviewCard()" class="btn-lim px-4 py-2 rounded-2xl bg-sabbia hover:bg-ocra/30 text-inchiostro font-extrabold text-sm sm:text-base flex items-center gap-1.5">
+                <span>←</span>
+                <span>Indietro</span>
+              </button>
+              <div class="text-xs sm:text-sm font-extrabold text-inchiostro/70">
+                ${state.reviewIndex + 1} / ${state.reviewCards.length}
+              </div>
+              <button type="button" onclick="nextReviewCard()" class="btn-lim px-5 py-2 rounded-2xl bg-ulivo hover:bg-ulivoScuro text-white font-extrabold text-sm sm:text-base shadow-[0_4px_0_#3A5A40] flex items-center gap-1.5">
+                <span>Avanti</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderExploreMapPanel() {
+      const info = MAP_INFO[state.selectedMapId] || MAP_INFO.galilea;
+      const mapButtons = [
+        { id: 'galilea', label: 'Galilea (Nord)' },
+        { id: 'samaria', label: 'Samaria (Centro)' },
+        { id: 'giudea', label: 'Giudea (Sud)' },
+        { id: 'nazareth', label: 'Nazareth' },
+        { id: 'gerusalemme', label: 'Gerusalemme' },
+        { id: 'betlemme', label: 'Betlemme' },
+        { id: 'mediterraneo', label: 'Mar Mediterraneo' },
+        { id: 'tiberiade', label: 'Lago di Tiberiade' },
+        { id: 'giordano', label: 'Fiume Giordano' },
+        { id: 'marmorto', label: 'Mar Morto' },
+      ];
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center bg-white rounded-3xl p-3.5 sm:p-4 border-4 border-mare/30 shadow-md">
+          <div class="lg:col-span-6 flex flex-col items-center">
+            ${renderInteractiveMapSVG({
+              interactive: true,
+              showLabels: true,
+              highlightId: state.selectedMapId,
+              onClickHandler: 'handleExploreMapClick',
+            })}
+          </div>
+          <div class="lg:col-span-6 flex flex-col gap-3">
+            <div class="bg-crema rounded-2xl p-3.5 sm:p-4 border-2 border-ocra/40">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-mare text-white font-extrabold text-xs uppercase mb-1">
+                Luogo selezionato
+              </span>
+              <h3 id="explore-map-title" class="text-xl sm:text-2xl font-bold text-inchiostro">${info.name}</h3>
+              <p id="explore-map-desc" class="text-base sm:text-lg font-extrabold text-inchiostro/85 mt-1 leading-snug">
+                ${info.desc}
+              </p>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-wider text-inchiostro/60 mb-1.5">
+                Oppure tocca un pulsante per evidenziarlo sulla cartina:
+              </p>
+              <div class="flex flex-wrap gap-1.5">
+                ${mapButtons.map((b) => `
+                  <button type="button" data-explore-map-btn="${b.id}" onclick="handleExploreMapClick('${b.id}')" class="btn-lim px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-2 ${
+                    state.selectedMapId === b.id
+                      ? 'bg-mare text-white border-mareScuro'
+                      : 'bg-crema hover:bg-sabbia text-inchiostro border-sabbia'
+                  }">
+                    ${b.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       10. IMPOSTAZIONE QUIZ, SIMBOLI, SUGGERIMENTI NOMI E DOMANDE PER SQUADRA
+       ========================================================================= */
+    function syncTeamInputsFromDom() {
+      const count = Math.max(2, Math.min(4, parseInt(state.numTeams, 10) || 2));
+      for (let i = 0; i < count; i++) {
+        const el = document.getElementById(`team-name-${i}`);
+        if (el && state.teams[i]) {
+          state.teams[i].name = el.value;
+        }
+      }
+    }
+
+    function openQuizSetup() {
+      playSound('click');
+      stopConfetti();
+      if (!Array.isArray(state.teams) || state.teams.length < 4) {
+        state.teams = createInitialTeams();
+      }
+      state.editingBadgeTeamIndex = null;
+      state.screen = 'quiz_setup';
+      render();
+    }
+
+    function setQuizTopic(topic) {
+      playSound('click');
+      syncTeamInputsFromDom();
+      state.quizTopic = topic;
+      render();
+    }
+
+    function setQuizMode(mode) {
+      playSound('click');
+      syncTeamInputsFromDom();
+      state.quizMode = mode;
+      if (mode !== 'teams') {
+        state.editingBadgeTeamIndex = null;
+      }
+      render();
+    }
+
+    function selectNumTeams(num) {
+      playSound('click');
+      syncTeamInputsFromDom();
+      const parsed = parseInt(num, 10);
+      state.numTeams = Number.isNaN(parsed) ? 2 : Math.max(2, Math.min(4, parsed));
+      if (state.editingBadgeTeamIndex !== null && state.editingBadgeTeamIndex >= state.numTeams) {
+        state.editingBadgeTeamIndex = null;
+      }
+      render();
+    }
+
+    function setQuestionsPerTeam(val) {
+      playSound('click');
+      syncTeamInputsFromDom();
+      const parsed = parseInt(val, 10);
+      if (!Number.isNaN(parsed)) {
+        state.questionsPerTeam = Math.max(2, Math.min(25, parsed));
+        render();
+      }
+    }
+
+    function toggleBadgePicker(teamIdx) {
+      playSound('click');
+      syncTeamInputsFromDom();
+      state.editingBadgeTeamIndex = state.editingBadgeTeamIndex === teamIdx ? null : teamIdx;
+      render();
+    }
+
+    function selectTeamBadge(teamIdx, badgeEmoji) {
+      playSound('click');
+      syncTeamInputsFromDom();
+      if (state.teams[teamIdx]) {
+        state.teams[teamIdx].badge = badgeEmoji;
+      }
+      state.editingBadgeTeamIndex = null;
+      render();
+    }
+
+    function suggestTeamName(teamIdx) {
+      playSound('click');
+      syncTeamInputsFromDom();
+      if (!state.teams[teamIdx]) return;
+      const usedNames = new Set(
+        state.teams.map((t, idx) => (idx === teamIdx ? '' : (t.name || '').trim().toLowerCase()))
+      );
+      let candidate = SUGGESTED_TEAM_NAMES[state.nameSuggestionCursor % SUGGESTED_TEAM_NAMES.length];
+      let attempts = 0;
+      while (usedNames.has(candidate.toLowerCase()) && attempts < SUGGESTED_TEAM_NAMES.length) {
+        state.nameSuggestionCursor += 1;
+        candidate = SUGGESTED_TEAM_NAMES[state.nameSuggestionCursor % SUGGESTED_TEAM_NAMES.length];
+        attempts += 1;
+      }
+      state.nameSuggestionCursor += 1;
+      state.teams[teamIdx].name = candidate;
+      render();
+    }
+
+    function setTimedMode(enabled) {
+      playSound('click');
+      syncTeamInputsFromDom();
+      state.timedMode = Boolean(enabled);
+      render();
+    }
+
+    function setTimeLimit(sec) {
+      playSound('click');
+      syncTeamInputsFromDom();
+      const parsed = parseInt(sec, 10);
+      if (!Number.isNaN(parsed) && parsed >= 5 && parsed <= 120) {
+        state.timeLimit = parsed;
+        render();
+      }
+    }
+
+    function renderQuizSetupScreen() {
+      const topicOptions = [
+        { key: 'all', label: 'Tutto il programma', icon: '✨' },
+        { key: 'luoghi', label: 'Luoghi e Cartina', icon: '🗺️' },
+        { key: 'gruppi', label: 'Gruppi politici/religiosi', icon: '👥' },
+        { key: 'preghiera', label: 'Tempio e Sinagoga', icon: '🏛️' },
+      ];
+      const qCountPresets = [5, 8, 10, 12];
+      const activeTeamCount = Math.max(2, Math.min(4, parseInt(state.numTeams, 10) || 2));
+      const perTeam = Math.max(2, Math.min(25, parseInt(state.questionsPerTeam, 10) || 10));
+
+      return `
+        <div class="animate-pop max-w-4xl mx-auto w-full bg-white rounded-3xl p-4 sm:p-5 border-4 border-ocra/40 shadow-md flex flex-col gap-3.5">
+          <div class="text-center">
+            <span class="inline-block px-3 py-0.5 rounded-full bg-terracotta/15 text-terracottaScuro font-extrabold text-xs uppercase">
+              Configurazione partita
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-inchiostro mt-0.5">Prepara il Quiz per la classe</h2>
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-inchiostro/70 mb-1.5">
+              1. Scegli l'argomento
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${topicOptions.map((t) => `
+                <button type="button" onclick="setQuizTopic('${t.key}')" class="btn-lim p-2.5 rounded-2xl border-2 font-extrabold text-xs sm:text-sm flex flex-col items-center text-center gap-1 ${
+                  state.quizTopic === t.key
+                    ? 'bg-ocra text-white border-ocraScuro shadow-sm'
+                    : 'bg-crema hover:bg-sabbia text-inchiostro border-sabbia'
+                }">
+                  <span class="text-xl">${t.icon}</span>
+                  <span>${t.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-crema/90 rounded-2xl p-3 border-2 border-sabbia">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-extrabold uppercase tracking-wider text-inchiostro/75">
+                2. Quante domande per ogni squadra${state.quizMode === 'single' ? ' (o sfida singola)' : ''}?
+              </label>
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-ulivo/15 text-ulivoScuro">
+                ${state.quizMode === 'teams'
+                  ? `${perTeam} per squadra • ${activeTeamCount * perTeam} totali`
+                  : `${perTeam} domande nella sfida`}
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              ${qCountPresets.map((n) => `
+                <button type="button" onclick="setQuestionsPerTeam(${n})" class="btn-lim px-3.5 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 ${
+                  perTeam === n
+                    ? 'bg-ulivo text-white border-ulivoScuro'
+                    : 'bg-white hover:bg-sabbia text-inchiostro border-sabbia'
+                }">
+                  ${n} domande
+                </button>
+              `).join('')}
+              <div class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-xl border-2 border-sabbia ml-auto">
+                <span class="text-xs font-extrabold text-inchiostro/70">Personalizza:</span>
+                <input
+                  id="questions-per-team-input"
+                  type="number"
+                  min="2"
+                  max="25"
+                  value="${perTeam}"
+                  onchange="setQuestionsPerTeam(this.value)"
+                  class="w-14 px-2 py-0.5 rounded-lg border-2 border-ocra/40 font-extrabold text-sm text-center text-inchiostro focus:outline-none focus:border-ocra"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-inchiostro/70 mb-1.5">
+              3. Chi gioca?
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="setQuizMode('single')" class="btn-lim p-3 rounded-2xl border-2 text-left flex items-center gap-3 ${
+                state.quizMode === 'single'
+                  ? 'bg-mare text-white border-mareScuro shadow-sm'
+                  : 'bg-crema hover:bg-sabbia text-inchiostro border-sabbia'
+              }">
+                <span class="text-2xl">🎓</span>
+                <div>
+                  <span class="block font-extrabold text-sm sm:text-base">Sfida Singola / Tutta la classe</span>
+                  <span class="block text-xs opacity-85 font-bold">Punteggio unico e serie di risposte corrette</span>
+                </div>
+              </button>
+              <button type="button" onclick="setQuizMode('teams')" class="btn-lim p-3 rounded-2xl border-2 text-left flex items-center gap-3 ${
+                state.quizMode === 'teams'
+                  ? 'bg-terracotta text-white border-terracottaScuro shadow-sm'
+                  : 'bg-crema hover:bg-sabbia text-inchiostro border-sabbia'
+              }">
+                <span class="text-2xl">⚔️</span>
+                <div>
+                  <span class="block font-extrabold text-sm sm:text-base">Sfida a Squadre (a turni)</span>
+                  <span class="block text-xs opacity-85 font-bold">2, 3 o 4 squadre con simboli e nomi a scelta</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          ${state.quizMode === 'teams'
+            ? `
+              <div class="bg-crema rounded-2xl p-3 sm:p-3.5 border-2 border-sabbia space-y-2.5 animate-pop">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold uppercase text-inchiostro/70">Numero di squadre:</span>
+                  <div class="flex gap-1.5">
+                    ${[2, 3, 4].map((n) => `
+                      <button type="button" onclick="selectNumTeams(${n})" class="btn-lim px-3.5 py-1 rounded-xl font-extrabold text-xs sm:text-sm border-2 ${
+                        activeTeamCount === n
+                          ? 'bg-terracotta text-white border-terracottaScuro'
+                          : 'bg-white text-inchiostro border-sabbia hover:bg-sabbia'
+                      }">
+                        ${n} Squadre
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+                <p class="text-[11px] font-bold text-inchiostro/65">
+                  Tocca il simbolo per cambiarlo, scrivi il nome che preferisci oppure usa <strong>🎲 Nome</strong> per un suggerimento.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${Array.from({ length: activeTeamCount }).map((_, idx) => {
+                    const def = DEFAULT_TEAMS[idx] || DEFAULT_TEAMS[0];
+                    const currentTeam = state.teams[idx] || def;
+                    const badgeVal = currentTeam.badge || def.badge;
+                    const nameVal = currentTeam.name !== undefined ? currentTeam.name : def.name;
+                    const isPickingBadge = state.editingBadgeTeamIndex === idx;
+                    return `
+                      <div class="bg-white rounded-2xl p-2 border-2 border-sabbia flex flex-col gap-1.5">
+                        <div class="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onclick="toggleBadgePicker(${idx})"
+                            title="Cambia simbolo della squadra"
+                            class="btn-lim w-9 h-9 rounded-xl ${def.color} text-white flex items-center justify-center text-lg shrink-0 border-2 ${def.border}"
+                          >
+                            ${badgeVal}
+                          </button>
+                          <input
+                            id="team-name-${idx}"
+                            type="text"
+                            maxlength="32"
+                            value="${nameVal.replace(/"/g, '&quot;')}"
+                            placeholder="Scrivi nome squadra..."
+                            class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border-2 border-sabbia font-extrabold text-xs sm:text-sm text-inchiostro focus:outline-none focus:border-ocra"
+                          />
+                          <button
+                            type="button"
+                            onclick="suggestTeamName(${idx})"
+                            title="Suggerisci un nome a tema"
+                            class="btn-lim px-2.5 py-1.5 rounded-xl bg-sabbia hover:bg-ocra/25 text-inchiostro font-extrabold text-xs shrink-0 border border-ocra/30"
+                          >
+                            🎲 Nome
+                          </button>
+                        </div>
+                        ${isPickingBadge
+                          ? `
+                            <div class="bg-crema rounded-xl p-2 border border-ocra/40 flex flex-wrap gap-1 justify-center animate-pop">
+                              ${AVAILABLE_BADGES.map((em) => `
+                                <button
+                                  type="button"
+                                  onclick="selectTeamBadge(${idx}, '${em}')"
+                                  class="btn-lim w-8 h-8 rounded-lg flex items-center justify-center text-base ${
+                                    badgeVal === em ? 'bg-ocra text-white scale-105' : 'bg-white hover:bg-sabbia text-inchiostro'
+                                  }"
+                                >
+                                  ${em}
+                                </button>
+                              `).join('')}
+                            </div>
+                          `
+                          : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `
+            : ''}
+
+          <div class="bg-crema rounded-2xl p-3 border-2 border-sabbia flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="block text-xs font-extrabold uppercase text-inchiostro/70">4. Modalità di tempo</span>
+              <span class="text-xs font-bold text-inchiostro/80">Senza fretta per discutere oppure sfida a tempo</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="setTimedMode(false)" class="btn-lim px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 ${
+                !state.timedMode
+                  ? 'bg-ulivo text-white border-ulivoScuro'
+                  : 'bg-white text-inchiostro border-sabbia'
+              }">
+                Senza timer
+              </button>
+              <button type="button" onclick="setTimedMode(true)" class="btn-lim px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 ${
+                state.timedMode
+                  ? 'bg-terracotta text-white border-terracottaScuro'
+                  : 'bg-white text-inchiostro border-sabbia'
+              }">
+                A tempo
+              </button>
+              ${state.timedMode
+                ? `
+                  <div class="flex items-center gap-1 bg-white px-2 py-1 rounded-xl border-2 border-terracotta/30">
+                    ${[10, 15, 20, 30].map((sec) => `
+                      <button type="button" onclick="setTimeLimit(${sec})" class="btn-lim px-2 py-0.5 rounded-lg text-xs font-extrabold ${
+                        state.timeLimit === sec ? 'bg-terracotta text-white' : 'bg-crema text-inchiostro hover:bg-sabbia'
+                      }">
+                        ${sec}s
+                      </button>
+                    `).join('')}
+                    <input
+                      id="custom-seconds-input"
+                      type="number"
+                      min="5"
+                      max="120"
+                      value="${state.timeLimit}"
+                      onchange="setTimeLimit(this.value)"
+                      class="w-14 px-1.5 py-0.5 rounded-lg border border-sabbia font-extrabold text-xs text-center text-inchiostro"
+                      title="Secondi personalizzati"
+                    />
+                  </div>
+                `
+                : ''}
+            </div>
+          </div>
+
+          <button type="button" onclick="startQuiz()" class="btn-lim w-full py-3 px-6 rounded-2xl bg-ulivo hover:bg-ulivoScuro text-white font-display font-bold text-lg sm:text-xl shadow-[0_5px_0_#3A5A40]">
+            Comincia la Sfida! 🚀
+          </button>
+        </div>
+      `;
+    }
+
+    function startQuiz() {
+      try {
+        playSound('turn');
+        clearQuizTimer();
+        stopConfetti();
+        clearNotice();
+        state.editingBadgeTeamIndex = null;
+
+        const customSecInput = document.getElementById('custom-seconds-input');
+        if (customSecInput) {
+          const parsedSec = parseInt(customSecInput.value, 10);
+          if (!Number.isNaN(parsedSec) && parsedSec >= 5 && parsedSec <= 120) {
+            state.timeLimit = parsedSec;
+          }
+        }
+
+        const qPerTeamInput = document.getElementById('questions-per-team-input');
+        if (qPerTeamInput) {
+          const parsedQ = parseInt(qPerTeamInput.value, 10);
+          if (!Number.isNaN(parsedQ) && parsedQ >= 2 && parsedQ <= 25) {
+            state.questionsPerTeam = parsedQ;
+          }
+        }
+
+        const safeNumTeams = Math.max(2, Math.min(4, parseInt(state.numTeams, 10) || 2));
+        state.numTeams = safeNumTeams;
+
+        if (state.quizMode === 'teams') {
+          const teamList = [];
+          for (let i = 0; i < safeNumTeams; i++) {
+            const def = DEFAULT_TEAMS[i] || DEFAULT_TEAMS[0];
+            const existing = state.teams[i] || def;
+            const inputEl = document.getElementById(`team-name-${i}`);
+            const rawName = inputEl && typeof inputEl.value === 'string'
+              ? inputEl.value.trim()
+              : (existing && existing.name ? existing.name.trim() : '');
+            const customName = rawName || def.name;
+            teamList.push({
+              ...def,
+              ...existing,
+              badge: (existing && existing.badge) || def.badge,
+              name: customName,
+              score: 0,
+            });
+          }
+          state.teams = teamList;
+          state.currentTeamIndex = 0;
+        } else {
+          state.singleScore = 0;
+          state.streak = 0;
+        }
+
+        state.questions = buildQuestionPool(state.quizTopic);
+        if (!Array.isArray(state.questions) || state.questions.length === 0) {
+          state.questions = buildQuestionPool('all');
+        }
+
+        state.currentQIndex = 0;
+        state.answered = false;
+        state.lastAnswerCorrect = false;
+        state.timedOut = false;
+        state.timeRemaining = state.timeLimit;
+        state.screen = 'quiz';
+        render();
+        startQuestionTimer();
+      } catch (err) {
+        console.error('Errore durante l’avvio del quiz:', err);
+        showNotice('Impossibile avviare la sfida. Riprova.', 'warn');
+      }
+    }
+
+    /* =========================================================================
+       11. MOTORE DI GIOCO DEL QUIZ E TIMER
+       ========================================================================= */
+    function startQuestionTimer() {
+      clearQuizTimer();
+      if (!state.timedMode || state.answered) return;
+      state.timeRemaining = state.timeLimit;
+      updateTimerBadgeDOM();
+      quizTimerInterval = setInterval(() => {
+        if (state.screen !== 'quiz' || state.answered) {
+          clearQuizTimer();
+          return;
+        }
+        state.timeRemaining -= 1;
+        updateTimerBadgeDOM();
+        if (state.timeRemaining <= 0) {
+          clearQuizTimer();
+          handleTimeExpired();
+        }
+      }, 1000);
+    }
+
+    function updateTimerBadgeDOM() {
+      const el = document.getElementById('quiz-timer-badge');
+      if (el) {
+        el.textContent = `⏱️ ${Math.max(0, state.timeRemaining)}s`;
+        if (state.timeRemaining <= 5) {
+          el.classList.add('bg-red-600', 'text-white', 'animate-pulse');
+          el.classList.remove('bg-ocra/20', 'text-inchiostro');
+        }
+      }
+    }
+
+    function handleTimeExpired() {
+      if (state.answered) return;
+      state.answered = true;
+      state.lastAnswerCorrect = false;
+      state.timedOut = true;
+      state.streak = 0;
+      playSound('wrong');
+      render();
+    }
+
+    function submitAnswer(chosenValue) {
+      if (state.answered) return;
+      clearQuizTimer();
+      const q = state.questions[state.currentQIndex];
+      const isCorrect = chosenValue === q.correctAnswer;
+      state.answered = true;
+      state.lastAnswerCorrect = isCorrect;
+      state.timedOut = false;
+
+      if (isCorrect) {
+        playSound('correct');
+        if (state.quizMode === 'teams') {
+          state.teams[state.currentTeamIndex].score += 100;
+        } else {
+          state.singleScore += 100;
+          state.streak += 1;
+        }
+      } else {
+        playSound('wrong');
+        if (state.quizMode !== 'teams') {
+          state.streak = 0;
+        }
+      }
+      render();
+    }
+
+    function nextQuestion() {
+      playSound('click');
+      clearQuizTimer();
+      if (state.currentQIndex + 1 >= state.questions.length) {
+        state.screen = 'results';
+        playSound('win');
+        launchConfetti();
+        render();
+        return;
+      }
+      state.currentQIndex += 1;
+      state.answered = false;
+      state.lastAnswerCorrect = false;
+      state.timedOut = false;
+      state.selectedMapId = null;
+      if (state.quizMode === 'teams') {
+        state.currentTeamIndex = (state.currentTeamIndex + 1) % state.teams.length;
+        playSound('turn');
+      }
+      render();
+      startQuestionTimer();
+    }
+
+    function renderQuizScreen() {
+      const q = state.questions[state.currentQIndex];
+      const totalQ = state.questions.length;
+      const progressPct = Math.round(((state.currentQIndex + (state.answered ? 1 : 0)) / totalQ) * 100);
+      const currentTeam = state.quizMode === 'teams' ? state.teams[state.currentTeamIndex] : null;
+
+      return `
+        <div class="animate-pop flex flex-col gap-2.5">
+          <div class="bg-white rounded-2xl p-2.5 sm:p-3 border-2 border-sabbia shadow-sm flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="px-3 py-1 rounded-xl bg-sabbia font-extrabold text-xs sm:text-sm text-inchiostro">
+                Domanda ${state.currentQIndex + 1} / ${totalQ}
+              </span>
+              <div class="w-24 sm:w-40 h-3 bg-sabbia rounded-full overflow-hidden hidden sm:block">
+                <div class="h-full bg-ulivo transition-all duration-300" style="width: ${progressPct}%"></div>
+              </div>
+              ${state.timedMode
+                ? `
+                  <span id="quiz-timer-badge" class="px-3 py-1 rounded-xl bg-ocra/20 text-inchiostro font-extrabold text-xs sm:text-sm">
+                    ⏱️ ${state.timeRemaining}s
+                  </span>
+                `
+                : ''}
+            </div>
+
+            ${state.quizMode === 'teams'
+              ? `
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${state.teams.map((t, idx) => {
+                    const isTurn = idx === state.currentTeamIndex;
+                    return `
+                      <div class="px-2.5 py-1 rounded-xl font-extrabold text-xs flex items-center gap-1.5 border-2 ${
+                        isTurn
+                          ? `${t.color} text-white ${t.border} scale-105 shadow-sm`
+                          : 'bg-crema text-inchiostro/75 border-sabbia'
+                      }">
+                        <span>${t.badge}</span>
+                        <span>${t.name}:</span>
+                        <span class="bg-black/15 px-1.5 py-0.5 rounded-md">${t.score}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `
+              : `
+                <div class="flex items-center gap-2">
+                  <span class="px-3 py-1 rounded-xl bg-ulivo/15 text-ulivoScuro font-extrabold text-xs sm:text-sm">
+                    ★ Punti: ${state.singleScore} pt
+                  </span>
+                  ${state.streak >= 2
+                    ? `
+                      <span class="px-2.5 py-1 rounded-xl bg-ocra/25 text-ocraScuro font-extrabold text-xs">
+                        🔥 Serie ${state.streak}
+                      </span>
+                    `
+                    : ''}
+                </div>
+              `}
+          </div>
+
+          ${state.quizMode === 'teams' && currentTeam
+            ? `
+              <div class="${currentTeam.color} text-white rounded-2xl px-4 py-1.5 shadow-sm flex items-center justify-between">
+                <div class="flex items-center gap-2 font-extrabold text-sm sm:text-base">
+                  <span class="text-xl">${currentTeam.badge}</span>
+                  <span>Turno di: <u>${currentTeam.name}</u></span>
+                </div>
+                <span class="text-xs font-extrabold uppercase tracking-wider bg-black/15 px-2.5 py-0.5 rounded-full">
+                  Rispondi alla LIM
+                </span>
+              </div>
+            `
+            : ''}
+
+          <div class="bg-white rounded-3xl p-3.5 sm:p-5 border-4 border-sabbia shadow-md flex flex-col gap-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-ocra/20 text-ocraScuro font-extrabold text-xs uppercase mb-1">
+                ${q.type === 'true_false' ? 'Vero o Falso' : 'Scelta Multipla'}
+              </span>
+              <h2 class="text-lg sm:text-2xl font-bold text-inchiostro leading-snug">
+                ${q.prompt}
+              </h2>
+              ${q.quote
+                ? `
+                  <div class="mt-2 bg-crema rounded-2xl p-3 border-l-4 border-ocra font-extrabold text-base sm:text-xl text-inchiostro">
+                    "${q.quote}"
+                  </div>
+                `
+                : ''}
+            </div>
+
+            ${renderQuestionBody(q)}
+            ${state.answered ? renderFeedbackBanner(q) : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuestionBody(q) {
+      if (q.type === 'true_false') {
+        return `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-1">
+            ${q.options.map((opt) => {
+              const isTrueBtn = opt === 'VERO';
+              let btnStyle = isTrueBtn
+                ? 'bg-ulivo/10 hover:bg-ulivo/20 border-ulivo text-ulivoScuro'
+                : 'bg-terracotta/10 hover:bg-terracotta/20 border-terracotta text-terracottaScuro';
+              if (state.answered) {
+                if (opt === q.correctAnswer) {
+                  btnStyle = 'bg-ulivo text-white border-ulivoScuro ring-4 ring-ulivo/30';
+                } else {
+                  btnStyle = 'bg-crema text-inchiostro/45 border-sabbia opacity-65';
+                }
+              }
+              return `
+                <button
+                  type="button"
+                  ${state.answered ? 'disabled' : `onclick="submitAnswer('${opt}')"`}
+                  class="btn-lim py-4 px-5 rounded-2xl border-4 font-display font-bold text-xl sm:text-2xl flex items-center justify-center gap-2.5 ${btnStyle}"
+                >
+                  <span>${isTrueBtn ? '✓' : '✕'}</span>
+                  <span>${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      const hasImage = Boolean(q.svg);
+      const letters = ['A', 'B', 'C', 'D'];
+      return `
+        <div class="grid grid-cols-1 ${hasImage ? 'lg:grid-cols-12' : ''} gap-3.5 items-center">
+          ${hasImage
+            ? `
+              <div class="lg:col-span-5 aspect-[4/3] lim-card-art max-h-[220px] w-full mx-auto rounded-2xl overflow-hidden border-2 border-sabbia bg-crema shadow-inner">
+                ${q.svg}
+              </div>
+            `
+            : ''}
+          <div class="${hasImage ? 'lg:col-span-7' : ''} grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${q.options.map((opt, idx) => {
+              let styleClass = 'bg-crema hover:bg-sabbia border-sabbia text-inchiostro';
+              if (state.answered) {
+                if (opt === q.correctAnswer) {
+                  styleClass = 'bg-ulivo text-white border-ulivoScuro ring-4 ring-ulivo/30';
+                } else {
+                  styleClass = 'bg-crema/60 text-inchiostro/45 border-sabbia opacity-65';
+                }
+              }
+              const safeOpt = opt.replace(/'/g, "\\'");
+              return `
+                <button
+                  type="button"
+                  ${state.answered ? 'disabled' : `onclick="submitAnswer('${safeOpt}')"`}
+                  class="btn-lim p-3 rounded-2xl border-2 font-extrabold text-sm sm:text-base text-left flex items-center gap-2.5 ${styleClass}"
+                >
+                  <span class="w-7 h-7 rounded-lg bg-black/10 flex items-center justify-center text-xs font-black shrink-0">
+                    ${letters[idx] || (idx + 1)}
+                  </span>
+                  <span class="leading-snug">${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFeedbackBanner(q) {
+      const isLast = state.currentQIndex + 1 >= state.questions.length;
+      const bannerClass = state.lastAnswerCorrect
+        ? 'bg-ulivo/15 border-ulivo text-inchiostro animate-pop'
+        : 'bg-terracotta/15 border-terracotta text-inchiostro animate-shake';
+      const titleText = state.lastAnswerCorrect
+        ? '🎉 Risposta corretta! Ottimo lavoro!'
+        : (state.timedOut ? '⏰ Tempo scaduto!' : '💡 Non proprio, ecco la risposta giusta:');
+
+      return `
+        <div class="rounded-2xl p-3 sm:p-4 border-2 ${bannerClass} flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <div class="font-display font-bold text-base sm:text-lg ${state.lastAnswerCorrect ? 'text-ulivoScuro' : 'text-terracottaScuro'}">
+              ${titleText}
+            </div>
+            <p class="text-xs sm:text-sm font-extrabold text-inchiostro/90 mt-0.5">
+              ${q.explanation}
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="nextQuestion()"
+            class="btn-lim shrink-0 px-5 py-2.5 rounded-2xl bg-ocra hover:bg-ocraScuro text-white font-display font-bold text-sm sm:text-base shadow-[0_4px_0_#B87A1E]"
+          >
+            ${isLast ? 'Vedi Risultati 🏆' : 'Prossima Domanda →'}
+          </button>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       12. SCHERMATA FINALE E PODIO
+       ========================================================================= */
+    function renderResultsScreen() {
+      let bodyHtml = '';
+
+      if (state.quizMode === 'teams') {
+        const sorted = [...state.teams].sort((a, b) => b.score - a.score);
+        const topScore = sorted[0] ? sorted[0].score : 0;
+        const winners = sorted.filter((t) => t.score === topScore);
+        const isTie = winners.length > 1;
+        const medalByRank = ['🥇', '🥈', '🥉'];
+        const rowThemes = [
+          'bg-gradient-to-r from-amber-100 via-yellow-100 to-orange-100 border-amber-400 shadow-sm',
+          'bg-gradient-to-r from-sky-100 via-cyan-50 to-blue-100 border-sky-400 shadow-sm',
+          'bg-gradient-to-r from-emerald-100 via-green-50 to-lime-100 border-emerald-400 shadow-sm',
+          'bg-gradient-to-r from-rose-100 via-pink-50 to-amber-100 border-rose-400 shadow-sm',
+        ];
+        const scoreBadgeThemes = [
+          'bg-amber-500 text-white border-amber-600',
+          'bg-sky-600 text-white border-sky-700',
+          'bg-emerald-600 text-white border-emerald-700',
+          'bg-rose-500 text-white border-rose-600',
+        ];
+
+        bodyHtml = `
+          <div class="text-center mb-3 bg-gradient-to-r from-ocra/25 via-terracotta/20 to-mare/25 rounded-2xl p-3.5 border-2 border-ocra/40">
+            <div class="text-4xl sm:text-5xl mb-1 animate-bounce-soft">🏆🎉</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-inchiostro">
+              ${isTie ? 'Pareggio in vetta! Bravissime squadre!' : `Vince ${winners[0].badge} ${winners[0].name}!`}
+            </h2>
+            <p class="text-sm font-extrabold text-terracottaScuro mt-0.5">✨ Classifica finale della sfida ✨</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+            ${sorted.map((team, idx) => {
+              let rank = 0;
+              for (let i = 0; i < idx; i++) {
+                if (sorted[i].score > team.score) {
+                  rank += 1;
+                }
+              }
+              const medal = medalByRank[rank] || '🏅';
+              const rowClass = rowThemes[rank % rowThemes.length];
+              const scoreClass = scoreBadgeThemes[rank % scoreBadgeThemes.length];
+              return `
+                <div class="rounded-2xl p-3 border-2 flex items-center justify-between ${rowClass}">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-2xl font-black">${medal}</span>
+                    <span class="w-9 h-9 rounded-xl bg-white/90 border border-black/10 flex items-center justify-center text-xl shadow-xs">${team.badge}</span>
+                    <div>
+                      <span class="block font-extrabold text-sm sm:text-base text-inchiostro">${team.name}</span>
+                      <span class="block text-[11px] font-extrabold uppercase tracking-wide text-inchiostro/65">${rank === 0 ? 'Podio d’oro' : `${rank + 1}° posto`}</span>
+                    </div>
+                  </div>
+                  <span class="px-3 py-1 rounded-xl font-display font-bold text-base sm:text-lg border ${scoreClass}">
+                    ${team.score} pt
+                  </span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        const maxPossible = (state.questions.length || 1) * 100;
+        const pct = Math.round((state.singleScore / maxPossible) * 100);
+        const emoji = pct >= 80 ? '🌟🏆' : pct >= 50 ? '👏🎉' : '📘✨';
+        const msg = pct >= 80
+          ? 'Straordinario! Conosci benissimo la Palestina al tempo di Gesù!'
+          : pct >= 50
+            ? 'Ottimo lavoro! Continua così!'
+            : 'Buon tentativo! Ripassa le schede e riprova!';
+        const bannerBg = pct >= 80
+          ? 'bg-gradient-to-r from-amber-100 via-yellow-100 to-emerald-100 border-amber-400'
+          : pct >= 50
+            ? 'bg-gradient-to-r from-sky-100 via-cyan-100 to-emerald-100 border-sky-400'
+            : 'bg-gradient-to-r from-orange-100 via-amber-100 to-rose-100 border-orange-400';
+
+        bodyHtml = `
+          <div class="text-center py-4 px-3 mb-3 rounded-2xl border-2 ${bannerBg}">
+            <div class="text-5xl mb-2 animate-bounce-soft">${emoji}</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-inchiostro">
+              Punteggio finale: <span class="text-terracottaScuro">${state.singleScore} / ${maxPossible} pt</span>
+            </h2>
+            <p class="text-base font-extrabold text-inchiostro/85 mt-1">${msg}</p>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="animate-pop max-w-2xl mx-auto w-full bg-gradient-to-b from-white via-crema to-sabbia/60 rounded-3xl p-5 border-4 border-ocra shadow-lg">
+          ${bodyHtml}
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2 border-t-2 border-sabbia">
+            <button type="button" onclick="startQuiz()" class="btn-lim px-5 py-2.5 rounded-2xl bg-ulivo hover:bg-ulivoScuro text-white font-display font-bold text-base shadow-[0_4px_0_#3A5A40]">
+              Gioca Ancora
+            </button>
+            <button type="button" onclick="openQuizSetup()" class="btn-lim px-5 py-2.5 rounded-2xl bg-sabbia hover:bg-ocra/30 text-inchiostro font-extrabold text-base">
+              Cambia Impostazioni
+            </button>
+            <button type="button" onclick="goHome()" class="btn-lim px-5 py-2.5 rounded-2xl bg-crema hover:bg-sabbia text-inchiostro font-extrabold text-base border-2 border-sabbia">
+              Menu Principale
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       13. EFFETTO CORIANDOLI CELEBRATIVI
+       ========================================================================= */
+    let confettiAnimId = null;
+    let confettiParticles = [];
+
+    function launchConfetti() {
+      try {
+        const canvas = document.getElementById('confetti-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth || document.documentElement.clientWidth || 800;
+        canvas.height = window.innerHeight || document.documentElement.clientHeight || 600;
+        const colors = ['#E09F3E', '#C85A32', '#588157', '#2A7B9B', '#FACC15', '#EC4899'];
+
+        confettiParticles = Array.from({ length: 110 }).map(() => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * -canvas.height,
+          w: 8 + Math.random() * 8,
+          h: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vy: 2.5 + Math.random() * 4,
+          vx: -1.5 + Math.random() * 3,
+          rot: Math.random() * Math.PI * 2,
+          vRot: -0.08 + Math.random() * 0.16,
+        }));
+
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let activeCount = 0;
+          confettiParticles.forEach((p) => {
+            p.y += p.vy;
+            p.x += p.vx;
+            p.rot += p.vRot;
+            if (p.y < canvas.height + 30) activeCount += 1;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+
+          if (activeCount > 0) {
+            confettiAnimId = requestAnimationFrame(draw);
+          } else {
+            stopConfetti();
+          }
+        }
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        draw();
+      } catch (err) {
+        console.warn('Animazione coriandoli non disponibile:', err);
+      }
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      const canvas = document.getElementById('confetti-canvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('confetti-canvas');
+      if (canvas) {
+        canvas.width = window.innerWidth || document.documentElement.clientWidth || 800;
+        canvas.height = window.innerHeight || document.documentElement.clientHeight || 600;
+      }
+    });
+
+    window.addEventListener('error', (event) => {
+      console.error('Errore non gestito:', event.error || event.message);
+    });
+
+    // Avvio dell'applicazione al caricamento del documento
+    render();
+  </script>
+</body>
+</html>
